@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1,
+    "letter": "أَ",
+    "name": "ألف",
+    "word": "أَسَدٌ",
+    "imageAsset": "images/letters/asad.png",
+    "audioLetter": "audio/letters_name/alif.mp3",
+    "audioWord": "audio/words/asad.mp3",
+    "colorHex": "#E91E63"
+  },
+  {
+    "id": 2,
+    "letter": "بَـ",
+    "name": "باء",
+    "word": "بَطَّةٌ",
+    "imageAsset": "images/letters/batta.png",
+    "audioLetter": "audio/letters_name/baa.mp3",
+    "audioWord": "audio/words/batta.mp3",
+    "colorHex": "#9C27B0"
+  },
+  {
+    "id": 3,
+    "letter": "تُـ",
+    "name": "تاء",
+    "word": "تُفَّاحَةٌ",
+    "imageAsset": "images/letters/tuffaha.png",
+    "audioLetter": "audio/letters_name/taa.mp3",
+    "audioWord": "audio/words/tuffaha.mp3",
+    "colorHex": "#673AB7"
+  },
+  {
+    "id": 4,
+    "letter": "ثَـ",
+    "name": "ثاء",
+    "word": "ثَعْلَبٌ",
+    "imageAsset": "images/letters/thaalab.png",
+    "audioLetter": "audio/letters_name/thaa.mp3",
+    "audioWord": "audio/words/thaalab.mp3",
+    "colorHex": "#3F51B5"
+  },
+  {
+    "id": 5,
+    "letter": "جَـ",
+    "name": "جيم",
+    "word": "جَمَلٌ",
+    "imageAsset": "images/letters/jamal.png",
+    "audioLetter": "audio/letters_name/jeem.mp3",
+    "audioWord": "audio/words/jamal.mp3",
+    "colorHex": "#2196F3"
+  },
+  {
+    "id": 6,
+    "letter": "حِـ",
+    "name": "حاء",
+    "word": "حِصَانٌ",
+    "imageAsset": "images/letters/hisan.png",
+    "audioLetter": "audio/letters_name/haa.mp3",
+    "audioWord": "audio/words/hisan.mp3",
+    "colorHex": "#00BCD4"
+  },
+  {
+    "id": 7,
+    "letter": "خَـ",
+    "name": "خاء",
+    "word": "خَرُوفٌ",
+    "imageAsset": "images/letters/kharouf.png",
+    "audioLetter": "audio/letters_name/khaa.mp3",
+    "audioWord": "audio/words/kharouf.mp3",
+    "colorHex": "#009688"
+  },
+  {
+    "id": 8,
+    "letter": "دِ",
+    "name": "دال",
+    "word": "دِيكٌ",
+    "imageAsset": "images/letters/deek.png",
+    "audioLetter": "audio/letters_name/dal.mp3",
+    "audioWord": "audio/words/deek.mp3",
+    "colorHex": "#4CAF50"
+  },
+  {
+    "id": 9,
+    "letter": "ذِ",
+    "name": "ذال",
+    "word": "ذِئْبٌ",
+    "imageAsset": "images/letters/zi'b.png",
+    "audioLetter": "audio/letters_name/dhal.mp3",
+    "audioWord": "audio/words/zi'b.mp3",
+    "colorHex": "#8BC34A"
+  },
+  {
+    "id": 10,
+    "letter": "رَ",
+    "name": "راء",
+    "word": "رَجُلٌ",
+    "imageAsset": "images/letters/rajul.png",
+    "audioLetter": "audio/letters_name/raa.mp3",
+    "audioWord": "audio/words/rajul.mp3",
+    "colorHex": "#CDDC39"
+  },
+  {
+    "id": 11,
+    "letter": "زَ",
+    "name": "زاي",
+    "word": "زَرَافَةٌ",
+    "imageAsset": "images/letters/zarafa.png",
+    "audioLetter": "audio/letters_name/zay.mp3",
+    "audioWord": "audio/words/zarafa.mp3",
+    "colorHex": "#FFEB3B"
+  },
+  {
+    "id": 12,
+    "letter": "سَـ",
+    "name": "سين",
+    "word": "سَمَكَةٌ",
+    "imageAsset": "images/letters/samaka.png",
+    "audioLetter": "audio/letters_name/seen.mp3",
+    "audioWord": "audio/words/samaka.mp3",
+    "colorHex": "#FFC107"
+  },
+  {
+    "id": 13,
+    "letter": "شَـ",
+    "name": "شين",
+    "word": "شَمْعَةٌ",
+    "imageAsset": "images/letters/shamaa.png",
+    "audioLetter": "audio/letters_name/sheen.mp3",
+    "audioWord": "audio/words/shamaa.mp3",
+    "colorHex": "#FF9800"
+  },
+  {
+    "id": 14,
+    "letter": "صَـ",
+    "name": "صاد",
+    "word": "صَقْرٌ",
+    "imageAsset": "images/letters/saqr.png",
+    "audioLetter": "audio/letters_name/saad.mp3",
+    "audioWord": "audio/words/saqr.mp3",
+    "colorHex": "#FF5722"
+  },
+  {
+    "id": 15,
+    "letter": "ضِـ",
+    "name": "ضاد",
+    "word": "ضِفْدَعٌ",
+    "imageAsset": "images/letters/difdaa.png",
+    "audioLetter": "audio/letters_name/daad.mp3",
+    "audioWord": "audio/words/difdaa.mp3",
+    "colorHex": "#795548"
+  },
+  {
+    "id": 16,
+    "letter": "طَـ",
+    "name": "طاء",
+    "word": "طَاوُوسٌ",
+    "imageAsset": "images/letters/tawous.png",
+    "audioLetter": "audio/letters_name/taa_alt.mp3",
+    "audioWord": "audio/words/tawous.mp3",
+    "colorHex": "#607D8B"
+  },
+  {
+    "id": 17,
+    "letter": "ظَـ",
+    "name": "ظاء",
+    "word": "ظَبْيٌ",
+    "imageAsset": "images/letters/zaby.png",
+    "audioLetter": "audio/letters_name/zhaa.mp3",
+    "audioWord": "audio/words/zaby.mp3",
+    "colorHex": "#9E9E9E"
+  },
+  {
+    "id": 18,
+    "letter": "عُـ",
+    "name": "عين",
+    "word": "عُصْفُورٌ",
+    "imageAsset": "images/letters/osfoor.png",
+    "audioLetter": "audio/letters_name/ain.mp3",
+    "audioWord": "audio/words/osfoor.mp3",
+    "colorHex": "#E91E63"
+  },
+  {
+    "id": 19,
+    "letter": "غَـ",
+    "name": "غين",
+    "word": "غَزَالٌ",
+    "imageAsset": "images/letters/ghazal.png",
+    "audioLetter": "audio/letters_name/ghain.mp3",
+    "audioWord": "audio/words/ghazal.mp3",
+    "colorHex": "#3F51B5"
+  },
+  {
+    "id": 20,
+    "letter": "فِـ",
+    "name": "فاء",
+    "word": "فِيلٌ",
+    "imageAsset": "images/letters/feel.png",
+    "audioLetter": "audio/letters_name/faa.mp3",
+    "audioWord": "audio/words/feel.mp3",
+    "colorHex": "#009688"
+  },
+  {
+    "id": 21,
+    "letter": "قِـ",
+    "name": "قاف",
+    "word": "قِرْدٌ",
+    "imageAsset": "images/letters/qird.png",
+    "audioLetter": "audio/letters_name/qaaf.mp3",
+    "audioWord": "audio/words/qird.mp3",
+    "colorHex": "#4CAF50"
+  },
+  {
+    "id": 22,
+    "letter": "كَـ",
+    "name": "كاف",
+    "word": "كِتَابٌ",
+    "imageAsset": "images/letters/kitab.png",
+    "audioLetter": "audio/letters_name/kaaf.mp3",
+    "audioWord": "audio/words/kitab.mp3",
+    "colorHex": "#FF9800"
+  },
+  {
+    "id": 23,
+    "letter": "لَـ",
+    "name": "لام",
+    "word": "لَيْمُونَةٌ",
+    "imageAsset": "images/letters/laymoona.png",
+    "audioLetter": "audio/letters_name/lam.mp3",
+    "audioWord": "audio/words/laymouna.mp3",
+    "colorHex": "#8BC34A"
+  },
+  {
+    "id": 24,
+    "letter": "مَـ",
+    "name": "ميم",
+    "word": "مَوْزَةٌ",
+    "imageAsset": "images/letters/mawz.png",
+    "audioLetter": "audio/letters_name/meem.mp3",
+    "audioWord": "audio/words/mawz.mp3",
+    "colorHex": "#03A9F4"
+  },
+  {
+    "id": 25,
+    "letter": "نَـ",
+    "name": "نون",
+    "word": "نَمِرٌ",
+    "imageAsset": "images/letters/namir.png",
+    "audioLetter": "audio/letters_name/noon.mp3",
+    "audioWord": "audio/words/namir.mp3",
+    "colorHex": "#9C27B0"
+  },
+  {
+    "id": 26,
+    "letter": "هُـ",
+    "name": "هاء",
+    "word": "هُدْهُدٌ",
+    "imageAsset": "images/letters/hudhud.png",
+    "audioLetter": "audio/letters_name/haa_alt.mp3",
+    "audioWord": "audio/words/hudhud.mp3",
+    "colorHex": "#E91E63"
+  },
+  {
+    "id": 27,
+    "letter": "وَ",
+    "name": "واو",
+    "word": "وَرْدَةٌ",
+    "imageAsset": "images/letters/warda.png",
+    "audioLetter": "audio/letters_name/waw.mp3",
+    "audioWord": "audio/words/warda.mp3",
+    "colorHex": "#FF5722"
+  },
+  {
+    "id": 28,
+    "letter": "يَـ",
+    "name": "ياء",
+    "word": "يَمَامَةٌ",
+    "imageAsset": "images/letters/yamama.png",
+    "audioLetter": "audio/letters_name/yaa.mp3",
+    "audioWord": "audio/words/yamama.mp3",
+    "colorHex": "#673AB7"
+  }
+]
