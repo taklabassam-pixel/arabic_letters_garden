@@ -224,7 +224,7 @@ class _TracingScreenState extends State<TracingScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('تتبع الحرف: $name', style: const TextStyle(fontFamily: 'Cairo')),
+        title: Text('تتبع الحرف: $name', style: const TextStyle(fontFamily: 'Cairo-Bold', fontSize: 24)),
         backgroundColor: themeColor,
         centerTitle: true,
       ),

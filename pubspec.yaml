@@ -21,6 +21,10 @@ flutter:
   assets:
     - assets/data/
     - assets/images/letters/
-    - assets/audio/
     - assets/audio/letters_name/
-    - assets/audio/words/
+    - assets/audio/letter_word/
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Bold.ttf

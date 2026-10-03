@@ -4,8 +4,8 @@ class LetterModel {
   final String name;
   final String word;
   final String imageAsset;
-  final String audioLetter;
-  final String audioWord;
+  final String audioName;     // صوت اسم الحرف (مثل audio/alif_name.wav)
+  final String combinedAudio; // صوت الدمج الجديد (مثل letter_word/alif/name_2.wav)
   final String colorHex;
 
   LetterModel({
@@ -14,13 +14,13 @@ class LetterModel {
     required this.name,
     required this.word,
     required this.imageAsset,
-    required this.audioLetter,
-    required this.audioWord,
+    required this.audioName,
+    required this.combinedAudio,
     required this.colorHex,
   });
 
   // 🧹 نقطة التطبيع الوحيدة لمسارات الملفات: القاعدة المعتمدة بالمشروع أن المسارات
-  // تُخزَّن بالبيانات "نسبةً لمجلد assets" (مثل images/letters/asad.png) بدون بادئة assets/.
+  // تُخزَّن بالبيانات "نسبةً لمجلد assets" بدون بادئة assets/.
   static String _normalizeAssetPath(String? raw) {
     var path = (raw ?? '').trim();
     while (path.startsWith('assets/')) {
@@ -31,15 +31,17 @@ class LetterModel {
 
   factory LetterModel.fromJson(Map<String, dynamic> json) {
     return LetterModel(
-      // 🛠️ تم تعديل هذا السطر ليتحول الـ id إلى String بأمان سواء كان رقم أو نص
       id: json['id']?.toString() ?? '',
-      letter: json['letter'] ?? '',
-      name: json['name'] ?? '',
-      word: json['word'] ?? '',
-      imageAsset: _normalizeAssetPath(json['imageAsset']),
-      audioLetter: _normalizeAssetPath(json['audioLetter']),
-      audioWord: _normalizeAssetPath(json['audioWord']),
-      colorHex: json['colorHex'] ?? '#2196F3',
+      letter: json['letter']?.toString() ?? '',
+      name: json['letterName']?.toString() ?? json['name']?.toString() ?? '',
+      word: json['word']?.toString() ?? '',
+      imageAsset: _normalizeAssetPath(json['imageAsset']?.toString()),
+      
+      // مطابقة المفاتيح القادمة من الـ JSON الحديث
+      audioName: _normalizeAssetPath(json['nameAudio']?.toString() ?? json['audioName']?.toString() ?? ''),
+      combinedAudio: _normalizeAssetPath(json['combinedAudio']?.toString() ?? json['audioWord']?.toString() ?? ''),
+      
+      colorHex: json['colorHex']?.toString() ?? '#FF5722',
     );
   }
 
@@ -47,11 +49,11 @@ class LetterModel {
     return {
       'id': id,
       'letter': letter,
-      'name': name,
+      'letterName': name,
       'word': word,
+      'nameAudio': audioName,
+      'combinedAudio': combinedAudio,
       'imageAsset': imageAsset,
-      'audioLetter': audioLetter,
-      'audioWord': audioWord,
       'colorHex': colorHex,
     };
   }
