@@ -20,14 +20,15 @@ class AlphabetCardWidget extends StatefulWidget {
   State<AlphabetCardWidget> createState() => _AlphabetCardWidgetState();
 }
 
-class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTickerProviderStateMixin {
+class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+  
+  bool _isPlayingSound = false; // 💡 متغير لتتبع حالة التشغيل والإضاءة
 
   @override
   void initState() {
     super.initState();
-    // إعداد أنيميشن النبض (تتكرر باستمرار وتستغرق ثانية واحدة للنبضة الواحدة)
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
@@ -36,6 +37,15 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.06).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
+
+    // مراقبة انتهاء الصوت لإيقاف حالة الإضاءة
+    widget.audioPlayer.onPlayerStateChanged.listen((state) {
+      if (mounted) {
+        setState(() {
+          _isPlayingSound = (state == PlayerState.playing);
+        });
+      }
+    });
   }
 
   @override
@@ -153,8 +163,8 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
     String targetChar = fullWord.isNotEmpty ? fullWord[0] : '';
     String remainingChars = fullWord.length > 1 ? fullWord.substring(1) : '';
 
-    const Color deepRedColor = Color(0xFFB71C1C);
-    const Color blackColor = Colors.black;
+    // 💡 تغيير اللون إلى أصفر مضيء أو أبيض براق عند نطق الصوت لجذب الانتباه
+    final Color activeWordColor = _isPlayingSound ? const Color(0xFFFFEB3B) : const Color(0xFFB71C1C);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -165,12 +175,12 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
           style: TextStyle(
             fontSize: fontSize * 1.1,
             fontWeight: FontWeight.w900,
-            color: deepRedColor,
-            shadows: const [
+            color: activeWordColor,
+            shadows: [
               Shadow(
-                blurRadius: 1.5,
-                color: Colors.black26,
-                offset: Offset(1.0, 1.0),
+                blurRadius: _isPlayingSound ? 6.0 : 1.5,
+                color: _isPlayingSound ? Colors.yellow : Colors.black26,
+                offset: const Offset(1.0, 1.0),
               ),
             ],
           ),
@@ -182,7 +192,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
             style: TextStyle(
               fontSize: fontSize * 0.95,
               fontWeight: FontWeight.w900,
-              color: blackColor,
+              color: Colors.black,
             ),
           ),
         ),
@@ -196,22 +206,22 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
             children: [
               TextSpan(
                 text: targetChar,
-                style: const TextStyle(
-                  color: deepRedColor,
+                style: TextStyle(
+                  color: activeWordColor,
                   shadows: [
                     Shadow(
-                      blurRadius: 2.0,
-                      color: Colors.black26,
-                      offset: Offset(1.0, 1.0),
+                      blurRadius: _isPlayingSound ? 6.0 : 2.0,
+                      color: _isPlayingSound ? Colors.yellow : Colors.black26,
+                      offset: const Offset(1.0, 1.0),
                     ),
                   ],
                 ),
               ),
               TextSpan(
                 text: remainingChars,
-                style: const TextStyle(
-                  color: Colors.white,
-                  shadows: [
+                style: TextStyle(
+                  color: _isPlayingSound ? Colors.white : Colors.white,
+                  shadows: const [
                     Shadow(
                       blurRadius: 1.0,
                       color: Colors.black12,
@@ -229,30 +239,29 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFFFD700),
-            Color(0xFFFFA500),
-            Color(0xFFFFF8DC),
-            Color(0xFFB8860B),
-            Color(0xFFFFD700),
-          ],
+        gradient: LinearGradient(
+          colors: _isPlayingSound
+              ? [Colors.yellow, Colors.orangeAccent, Colors.white, Colors.amber, Colors.yellow]
+              : const [
+                  Color(0xFFFFD700),
+                  Color(0xFFFFA500),
+                  Color(0xFFFFF8DC),
+                  Color(0xFFB8860B),
+                  Color(0xFFFFD700),
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 10,
+            color: _isPlayingSound ? Colors.yellow.withOpacity(0.8) : Colors.black.withOpacity(0.3),
+            blurRadius: _isPlayingSound ? 20 : 10,
+            spreadRadius: _isPlayingSound ? 4 : 0,
             offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(0.4),
-            blurRadius: 6,
-            spreadRadius: 1,
           ),
         ],
       ),
@@ -274,33 +283,46 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        // 1. الضغط على الحرف الكبير -> تشغيل صوت اسم الحرف (nameAudio)
+                        // 1. الضغط على الحرف الكبير -> تشغيل صوت اسم الحرف
                         GestureDetector(
-                          onTap: () => _playSound(widget.letter.nameAudio),
+                          onTap: () => _playSound(widget.letter.audioName),
                           child: Container(
                             color: Colors.transparent,
                             child: _buildAnimatedLetter(widget.letter.letter, cardHeight),
                           ),
                         ),
                         
-                        // 2. الصورة مع تأثير النبض (Pulse) عند الضغط عليها يتم تشغيل الصوت المدمج (combinedAudio)
-                        SizedBox(
-                          height: cardHeight * 0.38,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
-                            child: GestureDetector(
-                              onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
-                              child: ScaleTransition(
-                                scale: _pulseAnimation,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: _buildLetterImage(widget.letter.imageAsset),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-
+                        // 2. الصورة مع نبضة مستمرة وتوهج مضيء عند تشغيل الصوت
+SizedBox(
+  height: cardHeight * 0.38,
+  child: Padding(
+    padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
+    child: GestureDetector(
+      onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
+      child: ScaleTransition(
+        scale: _pulseAnimation, // 💡 جعل النبض مستمراً بشكل دائم طوال الوقت
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: _isPlayingSound
+                ? [
+                    const BoxShadow(
+                      color: Colors.yellowAccent,
+                      blurRadius: 15,
+                      spreadRadius: 3,
+                    )
+                  ]
+                : [],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: _buildLetterImage(widget.letter.imageAsset),
+          ),
+        ),
+      ),
+    ),
+  ),
+),
                         SizedBox(
                           height: cardHeight * 0.16,
                           child: Center(
@@ -316,7 +338,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
                   );
                 },
               ),
-              // 3. زر القلم السفلي (اليسار) -> الانتقال لشاشة التتبع
+              // 3. زر القلم للتتبع
               Positioned(
                 bottom: 6,
                 left: 6,
@@ -339,7 +361,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with SingleTick
                               'name': widget.letter.name,
                               'word': widget.letter.word,
                               'imageAsset': widget.letter.imageAsset,
-                              'audioLetter': widget.letter.nameAudio,
+                              'audioLetter': widget.letter.audioName,
                               'audioWord': widget.letter.combinedAudio,
                               'colorHex': widget.letter.colorHex,
                             },

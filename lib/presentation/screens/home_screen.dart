@@ -18,6 +18,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _colorWaveController;
   late final AnimationController _rotationController;
   final AudioPlayer _audioPlayer = AudioPlayer();
+  final PageController _pageController = PageController(viewportFraction: 0.85);
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _colorWaveController.dispose();
     _rotationController.dispose();
     _audioPlayer.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -67,55 +69,59 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: const Color(0xFFFFF9C4),
-        appBar: AppBar(
-          title: AnimatedBuilder(
-            animation: _rotationController,
-            builder: (context, child) {
-              final angle = _rotationController.value * 2 * math.pi * 2;
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.001)
-                  ..rotateY(angle),
-                child: child,
-              );
-            },
-            child: AnimatedBuilder(
-              animation: _colorWaveController,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(80.0), // ⬆️ زيادة ارتفاع شريط العنوان
+          child: AppBar(
+            toolbarHeight: 80.0,
+            title: AnimatedBuilder(
+              animation: _rotationController,
               builder: (context, child) {
-                final t = _colorWaveController.value;
-                return ShaderMask(
-                  blendMode: BlendMode.srcIn,
-                  shaderCallback: (bounds) {
-                    return LinearGradient(
-                      colors: const [
-                        Color(0xFFFFEE58),
-                        Color(0xFF66BB6A),
-                        Color(0xFF29B6F6),
-                        Color(0xFFAB47BC),
-                        Color(0xFFFFEE58),
-                      ],
-                      stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-                      begin: Alignment(-2.0 + (4.0 * t), 0.0),
-                      end: Alignment(0.0 + (4.0 * t), 0.0),
-                      tileMode: TileMode.mirror,
-                    ).createShader(bounds);
-                  },
-                  child: const Text(
-                    'حديقة الحروف الناطقة',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
+                final angle = _rotationController.value * 2 * math.pi * 2;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.001)
+                    ..rotateY(angle),
+                  child: child,
                 );
               },
+              child: AnimatedBuilder(
+                animation: _colorWaveController,
+                builder: (context, child) {
+                  final t = _colorWaveController.value;
+                  return ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: (bounds) {
+                      return LinearGradient(
+                        colors: const [
+                          Color(0xFFFFEE58),
+                          Color(0xFF66BB6A),
+                          Color(0xFF29B6F6),
+                          Color(0xFFAB47BC),
+                          Color(0xFFFFEE58),
+                        ],
+                        stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                        begin: Alignment(-2.0 + (4.0 * t), 0.0),
+                        end: Alignment(0.0 + (4.0 * t), 0.0),
+                        tileMode: TileMode.mirror,
+                      ).createShader(bounds);
+                    },
+                    child: const Text(
+                      'حديقة الحروف الناطقة',
+                      style: TextStyle(
+                        fontSize: 36, // ⬆️ تكبير حجم الخط ليكون أكثر وضوحاً
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
+            centerTitle: true,
+            backgroundColor: const Color(0xFF4CAF50),
+            elevation: 0,
           ),
-          centerTitle: true,
-          backgroundColor: const Color(0xFF4CAF50),
-          elevation: 0,
         ),
         body: FutureBuilder<List<LetterModel>>(
           future: _lettersFuture,
@@ -133,28 +139,43 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
             final letters = snapshot.data!;
 
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.70,
-                ),
-                itemCount: letters.length,
-                itemBuilder: (context, index) {
-                  final letter = letters[index];
-                  final cardColor = _parseColor(letter.colorHex);
+            return Center(
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.75,
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: letters.length,
+                  itemBuilder: (context, index) {
+                    final letter = letters[index];
+                    final cardColor = _parseColor(letter.colorHex);
 
-                  // استدعاء المكون المستقل للبطاقة
-                  return AlphabetCardWidget(
-                    letter: letter,
-                    cardColor: cardColor,
-                    audioPlayer: _audioPlayer,
-                    colorWaveController: _colorWaveController,
-                  );
-                },
+                    return AnimatedBuilder(
+                      animation: _pageController,
+                      builder: (context, child) {
+                        double value = 1.0;
+                        if (_pageController.position.haveDimensions) {
+                          value = _pageController.page! - index;
+                          value = (1 - (value.abs() * 0.15)).clamp(0.85, 1.0);
+                        }
+                        return Center(
+                          child: SizedBox(
+                            height: Curves.easeOut.transform(value) * MediaQuery.of(context).size.height * 0.7,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: AlphabetCardWidget(
+                          letter: letter,
+                          cardColor: cardColor,
+                          audioPlayer: _audioPlayer,
+                          colorWaveController: _colorWaveController,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             );
           },
