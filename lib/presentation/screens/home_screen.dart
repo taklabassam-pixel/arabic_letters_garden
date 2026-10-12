@@ -19,6 +19,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _rotationController;
   final AudioPlayer _audioPlayer = AudioPlayer();
   final PageController _pageController = PageController(viewportFraction: 0.85);
+  
+  int _currentIndex = 0;
 
   @override
   void initState() {
@@ -70,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       child: Scaffold(
         backgroundColor: const Color(0xFFFFF9C4),
         appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(80.0), // ⬆️ زيادة ارتفاع شريط العنوان
+          preferredSize: const Size.fromHeight(80.0),
           child: AppBar(
             toolbarHeight: 80.0,
             title: AnimatedBuilder(
@@ -109,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     child: const Text(
                       'حديقة الحروف الناطقة',
                       style: TextStyle(
-                        fontSize: 36, // ⬆️ تكبير حجم الخط ليكون أكثر وضوحاً
+                        fontSize: 36,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,
                       ),
@@ -139,44 +141,123 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
             final letters = snapshot.data!;
 
-            return Center(
-              child: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.75,
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: letters.length,
-                  itemBuilder: (context, index) {
-                    final letter = letters[index];
-                    final cardColor = _parseColor(letter.colorHex);
+            return Column(
+              children: [
+                // 1. عرض بطاقات الحروف (PageView)
+                Expanded(
+                  child: Center(
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.68,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: letters.length,
+                        onPageChanged: (index) {
+                          setState(() {
+                            _currentIndex = index;
+                          });
+                        },
+                        itemBuilder: (context, index) {
+                          final letter = letters[index];
+                          final cardColor = _parseColor(letter.colorHex);
 
-                    return AnimatedBuilder(
-                      animation: _pageController,
-                      builder: (context, child) {
-                        double value = 1.0;
-                        if (_pageController.position.haveDimensions) {
-                          value = _pageController.page! - index;
-                          value = (1 - (value.abs() * 0.15)).clamp(0.85, 1.0);
-                        }
-                        return Center(
-                          child: SizedBox(
-                            height: Curves.easeOut.transform(value) * MediaQuery.of(context).size.height * 0.7,
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: AlphabetCardWidget(
-                          letter: letter,
-                          cardColor: cardColor,
-                          audioPlayer: _audioPlayer,
-                          colorWaveController: _colorWaveController,
+                          return AnimatedBuilder(
+                            animation: _pageController,
+                            builder: (context, child) {
+                              double value = 1.0;
+                              if (_pageController.position.haveDimensions) {
+                                value = _pageController.page! - index;
+                                value = (1 - (value.abs() * 0.15)).clamp(0.85, 1.0);
+                              }
+                              return Center(
+                                child: SizedBox(
+                                  height: Curves.easeOut.transform(value) * MediaQuery.of(context).size.height * 0.63,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                              child: AlphabetCardWidget(
+                                letter: letter,
+                                cardColor: cardColor,
+                                audioPlayer: _audioPlayer,
+                                colorWaveController: _colorWaveController,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 2. 🎛️ أزرار التنقل (السابق / التالي) والعداد في الأسفل
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // زر السابق
+                      ElevatedButton.icon(
+                        onPressed: _currentIndex > 0
+                            ? () {
+                                _pageController.previousPage(
+                                  duration: const Duration(milliseconds: 350),
+                                  curve: Curves.easeInOut,
+                                );
+                              }
+                            : null,
+                        icon: const Icon(Icons.arrow_forward_ios, size: 16),
+                        label: const Text("السابق", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF4CAF50),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: Colors.grey[400],
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                       ),
-                    );
-                  },
+
+                      // مؤشر رقم البطاقة (مثلاً 1 / 28)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
+                          ],
+                        ),
+                        child: Text(
+                          "${_currentIndex + 1} / ${letters.length}",
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                        ),
+                      ),
+
+                      // زر التالي
+                      ElevatedButton.icon(
+                        onPressed: _currentIndex < letters.length - 1
+                            ? () {
+                                _pageController.nextPage(
+                                  duration: const Duration(milliseconds: 350),
+                                  curve: Curves.easeInOut,
+                                );
+                              }
+                            : null,
+                        icon: const Icon(Icons.arrow_back_ios, size: 16),
+                        label: const Text("التالي", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF4CAF50),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: Colors.grey[400],
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             );
           },
         ),

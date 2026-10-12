@@ -3,21 +3,27 @@ class LetterModel {
   final String letter;
   final String name;
   final String word;
-  final String haraka; // حقل جديد لتحديد الحركة (فتحة، ضمة، كسرة)
   final String imageAsset;
-  final String audioName;     
-  final String combinedAudio; 
+  final String word2;
+  final String imageAsset2;
+  final String word3;
+  final String imageAsset3;
+  final String haraka;
+  final String audioName;
+  final String combinedAudio;
   final String colorHex;
-
-  String get nameAudioAlias => audioName;
 
   LetterModel({
     required this.id,
     required this.letter,
     required this.name,
     required this.word,
-    required this.haraka,
     required this.imageAsset,
+    required this.word2,
+    required this.imageAsset2,
+    required this.word3,
+    required this.imageAsset3,
+    required this.haraka,
     required this.audioName,
     required this.combinedAudio,
     required this.colorHex,
@@ -33,33 +39,22 @@ class LetterModel {
 
   factory LetterModel.fromJson(Map<String, dynamic> json) {
     return LetterModel(
-      id: json['id']?.toString() ?? '',
-      letter: json['letter']?.toString() ?? '',
-      name: json['letterName']?.toString() ?? json['name']?.toString() ?? '',
-      word: json['word']?.toString() ?? '',
-      haraka: json['haraka']?.toString() ?? 'fatha',
-      imageAsset: _normalizeAssetPath(json['imageAsset']?.toString()),
-      audioName: _normalizeAssetPath(json['nameAudio']?.toString() ?? json['audioName']?.toString() ?? ''),
-      combinedAudio: _normalizeAssetPath(json['combinedAudio']?.toString() ?? json['audioWord']?.toString() ?? ''),
-      colorHex: json['colorHex']?.toString() ?? '#FF5722',
+      id: json['id'] ?? '',
+      letter: json['letter'] ?? '',
+      name: json['letterName'] ?? '',
+      word: json['word'] ?? '',
+      imageAsset: json['imageAsset'] ?? '',
+      word2: json['word2'] ?? json['word'] ?? '',
+      imageAsset2: json['imageAsset2'] ?? json['imageAsset'] ?? '',
+      word3: json['word3'] ?? json['word'] ?? '',
+      imageAsset3: json['imageAsset3'] ?? json['imageAsset'] ?? '',
+      haraka: json['haraka'] ?? '',
+      audioName: json['nameAudio'] ?? '',
+      combinedAudio: json['combinedAudio'] ?? '',
+      colorHex: json['colorHex'] ?? '#FF5722',
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'letter': letter,
-      'letterName': name,
-      'word': word,
-      'haraka': haraka,
-      'nameAudio': audioName,
-      'combinedAudio': combinedAudio,
-      'imageAsset': imageAsset,
-      'colorHex': colorHex,
-    };
-  }
-
-  Map<String, dynamic> toJson() {
+   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'letter': letter,

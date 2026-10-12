@@ -81,25 +81,47 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
         .trim();
   }
 
-  Widget _buildLetterImage(String rawImageAsset) {
+Widget _buildLetterImage(String rawImageAsset) {
     if (rawImageAsset.isEmpty) {
       return Container(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white,
         alignment: Alignment.center,
-        child: const Icon(Icons.image_not_supported_outlined, color: Colors.white70, size: 40),
+        child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey, size: 40),
       );
     }
-    return Image.asset(
-      'assets/$rawImageAsset',
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        debugPrint('❌ صورة غير موجودة بالحزمة: assets/$rawImageAsset');
-        return Container(
-          color: Colors.white.withOpacity(0.15),
-          alignment: Alignment.center,
-          child: const Icon(Icons.broken_image_outlined, color: Colors.white70, size: 40),
-        );
-      },
+    
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white, // خلفية بيضاء للبطاقة
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: ShaderMask(
+          // 💡 دمج ذكي لإزالة أي خلفية رمادية أو مربعات وجعلها تندمج مع الأبيض
+          shaderCallback: (Rect bounds) {
+            return const LinearGradient(
+              colors: [Colors.white, Colors.white],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.dstOver, // وضع الخلفية البيضاء كطبقة خلف الصورة تماماً
+          child: Container(
+            color: Colors.white,
+            child: Image.asset(
+              'assets/$rawImageAsset',
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                debugPrint('❌ صورة غير موجودة بالحزمة: assets/$rawImageAsset');
+                return Container(
+                  color: Colors.white,
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 40),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -109,7 +131,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     final double containerHeight = cardHeight * 0.28;
 
     double topPadding = containerHeight * 0.1; 
-    final List<String> descendingLetters = ['ي', 'ج', 'ح', 'خ', 'ع', 'غ'];
+    final List<String> descendingLetters = ['م','ي', 'ج', 'ح', 'خ', 'ع', 'غ'];
     if (descendingLetters.contains(pureLetter)) {
       topPadding = containerHeight * 0.005; 
     }
@@ -163,7 +185,6 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     String targetChar = fullWord.isNotEmpty ? fullWord[0] : '';
     String remainingChars = fullWord.length > 1 ? fullWord.substring(1) : '';
 
-    // 💡 تغيير اللون إلى أصفر مضيء أو أبيض براق عند نطق الصوت لجذب الانتباه
     final Color activeWordColor = _isPlayingSound ? const Color(0xFFFFEB3B) : const Color(0xFFB71C1C);
 
     return Row(
@@ -292,37 +313,35 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                           ),
                         ),
                         
-                        // 2. الصورة مع نبضة مستمرة وتوهج مضيء عند تشغيل الصوت
-SizedBox(
-  height: cardHeight * 0.38,
-  child: Padding(
-    padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
-    child: GestureDetector(
-      onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
-      child: ScaleTransition(
-        scale: _pulseAnimation, // 💡 جعل النبض مستمراً بشكل دائم طوال الوقت
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: _isPlayingSound
-                ? [
-                    const BoxShadow(
-                      color: Colors.yellowAccent,
-                      blurRadius: 15,
-                      spreadRadius: 3,
-                    )
-                  ]
-                : [],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: _buildLetterImage(widget.letter.imageAsset),
-          ),
-        ),
-      ),
-    ),
-  ),
-),
+                        // 2. الصورة مع خلفية بيضاء تدمج الهوامش، ونبضة مستمرة وتوهج مضيء
+                        SizedBox(
+                          height: cardHeight * 0.38,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
+                            child: GestureDetector(
+                              onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
+                              child: ScaleTransition(
+                                scale: _pulseAnimation,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    boxShadow: _isPlayingSound
+                                        ? [
+                                            const BoxShadow(
+                                              color: Colors.yellowAccent,
+                                              blurRadius: 15,
+                                              spreadRadius: 3,
+                                            )
+                                          ]
+                                        : [],
+                                  ),
+                                  child: _buildLetterImage(widget.letter.imageAsset),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
                         SizedBox(
                           height: cardHeight * 0.16,
                           child: Center(
@@ -360,7 +379,12 @@ SizedBox(
                               'letter': widget.letter.letter,
                               'name': widget.letter.name,
                               'word': widget.letter.word,
+                              'haraka': widget.letter.haraka,
                               'imageAsset': widget.letter.imageAsset,
+                              'word2': widget.letter.word2,
+                              'imageAsset2': widget.letter.imageAsset2,
+                              'word3': widget.letter.word3,
+                              'imageAsset3': widget.letter.imageAsset3,
                               'audioLetter': widget.letter.audioName,
                               'audioWord': widget.letter.combinedAudio,
                               'colorHex': widget.letter.colorHex,
