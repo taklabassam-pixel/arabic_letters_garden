@@ -52,7 +52,7 @@ class TracingScreen extends StatefulWidget {
   State<TracingScreen> createState() => _TracingScreenState();
 }
 
-class _TracingScreenState extends State<TracingScreen> {
+class _TracingScreenState extends State<TracingScreen> with SingleTickerProviderStateMixin {
   static const int kRows = 3;
   static const int kColsPerRow = 3;
   static const int kTotalBoxes = kRows * kColsPerRow;
@@ -62,6 +62,7 @@ class _TracingScreenState extends State<TracingScreen> {
   final List<bool?> _boxResults = List.generate(kTotalBoxes, (_) => null);
 
   final AudioPlayer _audioPlayer = AudioPlayer();
+  late AnimationController _arrowController;
 
   final Map<int, Set<int>> _letterCellsMap = {};
   final Map<int, Size?> _maskedSizeMap = {};
@@ -69,7 +70,18 @@ class _TracingScreenState extends State<TracingScreen> {
   bool _isChecking = false;
 
   @override
+  void initState() {
+    super.initState();
+    // متحكم حركة السهم الديناميكي
+    _arrowController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
   void dispose() {
+    _arrowController.dispose();
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -201,19 +213,17 @@ class _TracingScreenState extends State<TracingScreen> {
     final String colorHex = widget.letterData['colorHex'] ?? '#FF5722';
     final Color themeColor = _colorFromHex(colorHex);
 
-    // 💡 توليد 3 صور وكلمات مختلفة للصفوف الثلاثة لعدم التكرار
-    // يمكنك استقبالها من `letterData` مباشرة إذا أضفتها للـ JSON، أو توليد بدائل ذكية هنا:
     final List<Map<String, String>> rowExamples = [
       {
         'word': primaryWord,
         'image': rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : '',
       },
       {
-        'word': widget.letterData['word2'] ?? primaryWord, // كلمة بديلة للصف الثاني
+        'word': widget.letterData['word2'] ?? primaryWord,
         'image': widget.letterData['imageAsset2'] != null ? 'assets/${widget.letterData['imageAsset2']}' : (rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : ''),
       },
       {
-        'word': widget.letterData['word3'] ?? primaryWord, // كلمة بديلة للصف الثالث
+        'word': widget.letterData['word3'] ?? primaryWord,
         'image': widget.letterData['imageAsset3'] != null ? 'assets/${widget.letterData['imageAsset3']}' : (rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : ''),
       },
     ];
@@ -238,7 +248,6 @@ class _TracingScreenState extends State<TracingScreen> {
                         child: Row(
                           textDirection: TextDirection.rtl,
                           children: [
-                            // 🖼 صورة وكلمة مختلفة لكل صف في الجهة اليمنى
                             Container(
                               width: 95,
                               margin: const EdgeInsets.only(left: 12),
@@ -273,13 +282,11 @@ class _TracingScreenState extends State<TracingScreen> {
                                 ],
                               ),
                             ),
-
-                            // ✍ 3 مربعات تتبع متدرجة الصعوبة لهذا الصف
                             for (int col = 0; col < kColsPerRow; col++)
                               Expanded(
                                 child: _buildTracingBox(
                                   index: row * kColsPerRow + col,
-                                  guideLevel: row, // 0 = كامل، 1 = نصف، 2 = من الذاكرة
+                                  guideLevel: row,
                                   letter: letter,
                                   themeColor: themeColor,
                                 ),
@@ -292,8 +299,6 @@ class _TracingScreenState extends State<TracingScreen> {
               ),
             ),
           ),
-
-          // أزرار التحكم والتقييم
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: Row(
@@ -389,6 +394,8 @@ class _TracingScreenState extends State<TracingScreen> {
                       guideLevel: guideLevel,
                       letterCells: _letterCellsMap[index] ?? {},
                       coveredCells: _boxCoveredCells[index],
+                      animationValue: _arrowController.value,
+                      repaint: _arrowController,
                     ),
                     size: canvasSize,
                   ),
@@ -435,6 +442,7 @@ class NotebookLetterPainter extends CustomPainter {
   final int guideLevel; 
   final Set<int> letterCells;
   final Set<int> coveredCells;
+  final double animationValue;
 
   NotebookLetterPainter({
     required this.points,
@@ -443,7 +451,9 @@ class NotebookLetterPainter extends CustomPainter {
     required this.guideLevel,
     required this.letterCells,
     required this.coveredCells,
-  });
+    required this.animationValue,
+    required Listenable repaint,
+  }) : super(repaint: repaint);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -460,6 +470,7 @@ class NotebookLetterPainter extends CustomPainter {
       case 0:
         _paintBaselineDash(canvas, size, kDashOpacityFaint);
         _paintFullGuide(canvas, size);
+        _paintAnimatedArrow(canvas, size); // رسم السهم المتحرك في المستوى السهل
         break;
       case 1:
         _paintBaselineDash(canvas, size, kDashOpacityFaint);
@@ -507,6 +518,32 @@ class NotebookLetterPainter extends CustomPainter {
     canvas.restore();
   }
 
+  // رسم السهم المتحرك بلون داكن لإرشاد الطفل عبر مسار الحرف
+  void _paintAnimatedArrow(Canvas canvas, Size size) {
+    final textPainter = buildGuideTextPainter(guideLetter);
+    final offset = computeBaselineOffset(textPainter, size);
+
+    // حساب نقطة البداية والنهاية التقريبية لمرور السهم داخل الحرف
+    final startY = offset.dy + (textPainter.height * 0.2);
+    final endY = offset.dy + (textPainter.height * 0.8);
+    final currentX = offset.dx + (textPainter.width / 2);
+    
+    // تحريك إحداثيات Y بناءً على قيمة الـ animation (0.0 إلى 1.0)
+    final currentY = startY + (endY - startY) * animationValue;
+
+    final arrowPaint = Paint()
+      ..color = Colors.black87
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    path.moveTo(currentX, currentY + 7);
+    path.lineTo(currentX - 6, currentY - 4);
+    path.lineTo(currentX + 6, currentY - 4);
+    path.close();
+
+    canvas.drawPath(path, arrowPaint);
+  }
+
   void _paintBaselineDash(Canvas canvas, Size size, double opacity) {
     final dashPaint = Paint()
       ..color = Colors.grey.withOpacity(opacity)
@@ -523,7 +560,11 @@ class NotebookLetterPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant NotebookLetterPainter oldDelegate) {
+    return oldDelegate.animationValue != animationValue ||
+        oldDelegate.points != points ||
+        oldDelegate.guideLevel != guideLevel;
+  }
 }
 
 const double kDashOpacityFaint = 0.15;

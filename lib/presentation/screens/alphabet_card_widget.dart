@@ -34,7 +34,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
       duration: const Duration(seconds: 1),
     )..repeat(reverse: true);
 
-    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.06).animate(
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.12).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
@@ -81,7 +81,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
         .trim();
   }
 
-Widget _buildLetterImage(String rawImageAsset) {
+  Widget _buildLetterImage(String rawImageAsset) {
     if (rawImageAsset.isEmpty) {
       return Container(
         color: Colors.white,
@@ -140,38 +140,42 @@ Widget _buildLetterImage(String rawImageAsset) {
       height: containerHeight,
       child: Padding(
         padding: EdgeInsets.only(top: topPadding),
-        child: AnimatedBuilder(
-          animation: widget.colorWaveController,
-          builder: (context, child) {
-            final t = widget.colorWaveController.value;
-            return ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) {
-                return LinearGradient(
-                  colors: const [
-                    Colors.white,
-                    Color(0xFFFFF59D),
-                    Colors.white,
-                    Color(0xFFFFCCBC),
-                    Colors.white,
-                  ],
-                  stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-                  begin: Alignment(-1 + 4 * t, 0),
-                  end: Alignment(1 + 4 * t, 0),
-                  tileMode: TileMode.mirror,
-                ).createShader(bounds);
-              },
-              child: child,
-            );
-          },
-          child: Text(
-            pureLetter,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: targetFontSize,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              height: 1.0,
+        // 💡 إحاطة الحرف بـ ScaleTransition لجعله ينبض بشكل دوري ومستمر
+        child: ScaleTransition(
+          scale: _pulseAnimation,
+          child: AnimatedBuilder(
+            animation: widget.colorWaveController,
+            builder: (context, child) {
+              final t = widget.colorWaveController.value;
+              return ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) {
+                  return LinearGradient(
+                    colors: const [
+                      Colors.white,
+                      Color(0xFFFFF59D),
+                      Colors.white,
+                      Color(0xFFFFCCBC),
+                      Colors.white,
+                    ],
+                    stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                    begin: Alignment(-1 + 4 * t, 0),
+                    end: Alignment(1 + 4 * t, 0),
+                    tileMode: TileMode.mirror,
+                  ).createShader(bounds);
+                },
+                child: child,
+              );
+            },
+            child: Text(
+              pureLetter,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: targetFontSize,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                height: 1.0,
+              ),
             ),
           ),
         ),
@@ -313,34 +317,34 @@ Widget _buildLetterImage(String rawImageAsset) {
                           ),
                         ),
                         
-                        // 2. الصورة مع خلفية بيضاء تدمج الهوامش، ونبضة مستمرة وتوهج مضيء
-                        SizedBox(
-                          height: cardHeight * 0.38,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
-                            child: GestureDetector(
-                              onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
-                              child: ScaleTransition(
-                                scale: _pulseAnimation,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: _isPlayingSound
-                                        ? [
-                                            const BoxShadow(
-                                              color: Colors.yellowAccent,
-                                              blurRadius: 15,
-                                              spreadRadius: 3,
-                                            )
-                                          ]
-                                        : [],
-                                  ),
-                                  child: _buildLetterImage(widget.letter.imageAsset),
+                      // 2. الصورة مع خلفية بيضاء ونبضة مستمرة وتوهج مضيء
+                      SizedBox(
+                        height: cardHeight * 0.38,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
+                          child: GestureDetector(
+                            onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
+                            child: ScaleTransition(
+                              scale: _pulseAnimation, // إعادة نبض الصورة بجانب الحرف
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: _isPlayingSound
+                                      ? [
+                                          const BoxShadow(
+                                            color: Colors.yellowAccent,
+                                            blurRadius: 15,
+                                            spreadRadius: 3,
+                                          )
+                                        ]
+                                      : [],
                                 ),
+                                child: _buildLetterImage(widget.letter.imageAsset),
                               ),
                             ),
                           ),
                         ),
+                      ),
 
                         SizedBox(
                           height: cardHeight * 0.16,
