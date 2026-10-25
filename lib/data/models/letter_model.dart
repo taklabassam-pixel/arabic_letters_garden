@@ -11,7 +11,10 @@ class LetterModel {
   final String haraka;
   final String audioName;
   final String combinedAudio;
+  final String secondAudio; // الحقل الجديد
   final String colorHex;
+  final String tracingAsset;
+  final String svgPath;
 
   LetterModel({
     required this.id,
@@ -26,7 +29,10 @@ class LetterModel {
     required this.haraka,
     required this.audioName,
     required this.combinedAudio,
+    this.secondAudio = '', // قيمة افتراضية فارغة لتجنب الأخطاء
     required this.colorHex,
+    required this.tracingAsset,
+    required this.svgPath,
   });
 
   static String _normalizeAssetPath(String? raw) {
@@ -51,10 +57,14 @@ class LetterModel {
       haraka: json['haraka'] ?? '',
       audioName: json['nameAudio'] ?? '',
       combinedAudio: json['combinedAudio'] ?? '',
+      secondAudio: json['secondAudio'] ?? '', // ⬅️ إضافته هنا ليتم قراءته من JSON
       colorHex: json['colorHex'] ?? '#FF5722',
+      tracingAsset: json['tracingAsset'] ?? '',
+      svgPath: json['svgPath'] ?? '',
     );
   }
-   Map<String, dynamic> toJson() {
+
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'letter': letter,
@@ -62,8 +72,11 @@ class LetterModel {
       'word': word,
       'nameAudio': audioName,
       'combinedAudio': combinedAudio,
+      'secondAudio': secondAudio, // ⬅️ إضافته هنا عند التصدير لملف JSON
       'imageAsset': imageAsset,
       'colorHex': colorHex,
+      'tracingAsset': tracingAsset,
+      'svgPath': svgPath,
     };
   }
 }

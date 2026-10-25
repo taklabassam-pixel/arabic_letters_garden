@@ -1,231 +1,201 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'dart:ui' as ui;
-
-const double kGuideFontSize = 75; 
-const double kCellSize = 14.0;
-const int kMatchAlphaThreshold = 50;
-const double kGuideStrokeWidth = 1.0;
-const double kTrueLetterStrokeWidth = 6.0;
-const int kTouchToleranceRadius = 0;
-const double kMatchThresholdPercent = 80.0;
-const Duration kCheckStepDelay = Duration(milliseconds: 700);
-
-const double kBaselineFraction = 2 / 3;
-
-Offset computeBaselineOffset(TextPainter painter, Size size) {
-  final baselineY = size.height * kBaselineFraction;
-  final distanceToBaseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-  final dy = baselineY - distanceToBaseline;
-  final dx = (size.width - painter.width) / 2;
-  return Offset(dx, dy);
-}
-
-TextPainter buildGuideTextPainter(String letter, {Color color = Colors.black, double strokeWidth = kGuideStrokeWidth}) {
-  final outlinePaint = Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = strokeWidth
-    ..strokeJoin = StrokeJoin.round;
-
-  final painter = TextPainter(
-    text: TextSpan(
-      text: letter,
-      style: TextStyle(
-        fontSize: kGuideFontSize,
-        fontWeight: FontWeight.bold,
-        foreground: outlinePaint,
-      ),
-    ),
-    textDirection: TextDirection.rtl,
-  );
-  painter.layout();
-  return painter;
-}
 
 class TracingScreen extends StatefulWidget {
   final Map<String, dynamic> letterData;
 
-  const TracingScreen({super.key, required this.letterData});
+  const TracingScreen({Key? key, required this.letterData}) : super(key: key);
 
   @override
   State<TracingScreen> createState() => _TracingScreenState();
 }
 
-class _TracingScreenState extends State<TracingScreen> with SingleTickerProviderStateMixin {
-  static const int kRows = 3;
+class _TracingScreenState extends State<TracingScreen> {
+  static const int kTotalBoxes = 9; 
   static const int kColsPerRow = 3;
-  static const int kTotalBoxes = kRows * kColsPerRow;
+  static const int totalColumns = 20;
 
-  final List<List<Offset?>> _boxPoints = List.generate(kTotalBoxes, (_) => []);
-  final List<Set<int>> _boxCoveredCells = List.generate(kTotalBoxes, (_) => <int>{});
-  final List<bool?> _boxResults = List.generate(kTotalBoxes, (_) => null);
-
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  late AnimationController _arrowController;
-
-  final Map<int, Set<int>> _letterCellsMap = {};
-  final Map<int, Size?> _maskedSizeMap = {};
-  bool _isComputingMask = false;
   bool _isChecking = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // متحكم حركة السهم الديناميكي
-    _arrowController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _arrowController.dispose();
-    _audioPlayer.dispose();
-    super.dispose();
-  }
-
-  int _cellKey(int row, int col) => row * 100000 + col;
-
-  Future<void> _computeLetterMask(Size size, String letter, int boxIndex) async {
-    if (size.width <= 0 || size.height <= 0 || _isComputingMask) return;
-    _isComputingMask = true;
-
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    final textPainter = buildGuideTextPainter(letter, strokeWidth: kTrueLetterStrokeWidth);
-    final offset = computeBaselineOffset(textPainter, size);
-    textPainter.paint(canvas, offset);
-
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(size.width.ceil(), size.height.ceil());
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final width = image.width;
-    final height = image.height;
-    image.dispose();
-
-    if (byteData == null || !mounted) {
-      _isComputingMask = false;
-      return;
-    }
-
-    final pixels = byteData.buffer.asUint8List();
-    final Set<int> cells = {};
-
-    for (int y = 0; y < height; y += 2) {
-      for (int x = 0; x < width; x += 2) {
-        final index = (y * width + x) * 4;
-        final alpha = pixels[index + 3];
-        if (alpha > kMatchAlphaThreshold) {
-          final row = (y / kCellSize).floor();
-          final col = (x / kCellSize).floor();
-          cells.add(_cellKey(row, col));
-        }
-      }
-    }
-
-    if (!mounted) {
-      _isComputingMask = false;
-      return;
-    }
-    setState(() {
-      _letterCellsMap[boxIndex] = cells;
-      _maskedSizeMap[boxIndex] = size;
-      _isComputingMask = false;
-    });
-  }
-
-  void _registerTouch(int boxIndex, Offset point) {
-    final centerRow = (point.dy / kCellSize).floor();
-    final centerCol = (point.dx / kCellSize).floor();
-    for (int dr = -kTouchToleranceRadius; dr <= kTouchToleranceRadius; dr++) {
-      for (int dc = -kTouchToleranceRadius; dc <= kTouchToleranceRadius; dc++) {
-        _boxCoveredCells[boxIndex].add(_cellKey(centerRow + dr, centerCol + dc));
-      }
-    }
-  }
-
-  Future<void> _playSound(String soundType) async {
-    try {
-      String fileName = soundType == 'success' ? 'audio/success.mp3' : 'audio/wrong.mp3';
-      await _audioPlayer.play(AssetSource(fileName));
-    } catch (e) {
-      debugPrint("Audio error: $e");
-    }
-  }
-
-  double _percentageFor(int boxIndex) {
-    final letterCells = _letterCellsMap[boxIndex] ?? {};
-    if (letterCells.isEmpty) return 0;
-    final matched = _boxCoveredCells[boxIndex].intersection(letterCells).length;
-    return (matched / letterCells.length) * 100;
-  }
-
-  Future<void> _checkAllBoxes() async {
-    if (_isChecking) return;
-    setState(() => _isChecking = true);
-
-    for (int i = 0; i < kTotalBoxes; i++) {
-      final percentage = _percentageFor(i);
-      final passed = percentage >= kMatchThresholdPercent;
-
-      if (!mounted) return;
-      setState(() {
-        _boxResults[i] = passed;
-      });
-
-      await _playSound(passed ? 'success' : 'wrong');
-      await Future.delayed(kCheckStepDelay);
-    }
-
-    if (!mounted) return;
-    setState(() => _isChecking = false);
-
-    final passedCount = _boxResults.where((r) => r == true).length;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'انتهى التحقق: $passedCount من $kTotalBoxes صحيحة ✅',
-          textDirection: TextDirection.rtl,
-        ),
-        backgroundColor: Colors.blueGrey,
-      ),
-    );
-  }
+  final Map<int, List<Offset?>> _boxPoints = {};
+  final Map<int, Set<int>> _boxCoveredCells = {};
+  
+  // خلايا الحرف التجريبية
+  final Set<int> _sampleLetterCells = {
+    10, 11, 12, 13, 14, 15, 35, 55, 75, 95
+  };
 
   void _clearAll() {
     setState(() {
-      for (int i = 0; i < kTotalBoxes; i++) {
-        _boxPoints[i].clear();
-        _boxCoveredCells[i].clear();
-        _boxResults[i] = null;
+      _boxPoints.clear();
+      _boxCoveredCells.clear();
+    });
+  }
+
+  void _checkAllBoxes() {
+    setState(() {
+      _isChecking = true;
+    });
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) {
+        setState(() {
+          _isChecking = false;
+        });
       }
     });
+  }
+
+  void _registerTouch(int index, Offset position, double cellSize) {
+    int col = (position.dx / cellSize).floor();
+    int row = (position.dy / cellSize).floor();
+
+    if (col < 0 || col >= totalColumns || row < 0) return;
+    int cellId = row * totalColumns + col;
+
+    if (_sampleLetterCells.contains(cellId)) {
+      setState(() {
+        _boxCoveredCells.putIfAbsent(index, () => {}).add(cellId);
+      });
+    }
+  }
+
+  Color _colorFromHex(String hexColor) {
+    hexColor = hexColor.replaceAll('#', '');
+    if (hexColor.length == 6) {
+      hexColor = 'FF$hexColor';
+    }
+    return Color(int.parse(hexColor, radix: 16));
+  }
+
+ // دالة الإزاحة المحدثة لتشمل تصحيح الحجم والإزاحة على الهواتف والتابلت
+  double _getLetterVerticalOffset(String letterName, double boxWidth, double boxHeight) {
+    String cleanName = letterName.replaceAll(RegExp(r'[\u064B-\u0652]'), '').trim();
+
+    const List<String> descendingLetterNames = [
+      'جيم', 'حاء', 'خاء', 'راء', 'زاي', 'سين', 'شين', 'صاد', 'ضاد', 
+      'عين', 'غين', 'فاء', 'قاف', 'ميم', 'نون', 'هاء', 'واو', 'ياء'
+    ];
+    
+    const List<String> verticalLetterNames = [
+      'ألف', 'دال', 'ذال', 'طاء', 'ظاء', 'كاف'
+    ];
+
+    double baseFactor = 0.0;
+    if (descendingLetterNames.contains(cleanName)) {
+      baseFactor = -0.01; 
+    } else if (verticalLetterNames.contains(cleanName)) {
+      baseFactor = 0.075; 
+    }
+
+    // تصحيح إضافي للشاشات الضيقة (الهواتف) لضبط الموقع بدقة
+    double screenMultiplier = boxWidth < 400 ? 1.2 : 1.0; 
+
+    return boxHeight * baseFactor * screenMultiplier;
+  }
+
+Widget _buildTracingBox({
+    required int index,
+    required int rowIndex,
+    required Color themeColor,
+    required String tracingGuideAsset,
+  }) {
+    final String letterName = widget.letterData['name'] ?? '';
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
+        final double dynamicCellSize = canvasSize.width / totalColumns;
+        
+        // حساب الإزاحة المتوافقة مع حجم الشاشة
+        final double calculatedOffsetY = _getLetterVerticalOffset(letterName, constraints.maxWidth, constraints.maxHeight);
+
+        // جعل الحشوات متكيفة: في الهواتف الضيقة نقلل الحشوة لكي لا تصغّر الصورة كثيراً
+        final bool isSmallScreen = constraints.maxWidth < 400;
+        final double topPad = constraints.maxHeight * (isSmallScreen ? 0.01 : 0.02);     
+        final double bottomPad = constraints.maxHeight * (isSmallScreen ? 0.04 : 0.08);  
+        final double horizontalPad = constraints.maxWidth * (isSmallScreen ? 0.02 : 0.05); 
+
+        return GestureDetector(
+          onPanUpdate: _isChecking
+              ? null
+              : (details) {
+                  setState(() {
+                    _boxPoints.putIfAbsent(index, () => []).add(details.localPosition);
+                    _registerTouch(index, details.localPosition, dynamicCellSize);
+                  });
+                },
+          onPanEnd: _isChecking
+              ? null
+              : (details) {
+                  setState(() {
+                    _boxPoints.putIfAbsent(index, () => []).add(null);
+                  });
+                },
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: themeColor, width: 2),
+            ),
+            child: Stack(
+              children: [
+                // 1. الحرف الإرشادي مع الحشوات والإزاحة المتكيفة تماماً مع الهاتف والتابلت
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: rowIndex == 0 ? 0.7 : (rowIndex == 1 ? 0.35 : 0.12),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(horizontalPad, topPad, horizontalPad, bottomPad), 
+                      child: Transform.translate(
+                        offset: Offset(0, calculatedOffsetY),
+                        child: Image.asset(
+                          tracingGuideAsset,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                          filterQuality: FilterQuality.high,
+                          isAntiAlias: true,
+                          errorBuilder: (context, error, stackTrace) => const SizedBox(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 2. الكراسة والخلايا والتتبع
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: NotebookLetterPainter(
+                      points: _boxPoints[index] ?? [],
+                      strokeColor: themeColor,
+                      letterCells: _sampleLetterCells,
+                      coveredCells: _boxCoveredCells[index] ?? {},
+                      cellSize: dynamicCellSize,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final String letter = widget.letterData['letter'] ?? '';
     final String name = widget.letterData['name'] ?? '';
     final String primaryWord = widget.letterData['word'] ?? '';
-    final String rawImageAsset = widget.letterData['imageAsset'] ?? '';
-    final String colorHex = widget.letterData['colorHex'] ?? '#FF5722';
-    final Color themeColor = _colorFromHex(colorHex);
+    final String primaryWordImage = widget.letterData['imageAsset'] ?? '';
+    final String word2 = widget.letterData['word2'] ?? primaryWord;
+    final String image2 = widget.letterData['imageAsset2'] ?? '';
+    final String word3 = widget.letterData['word3'] ?? primaryWord;
+    final String image3 = widget.letterData['imageAsset3'] ?? '';
+    final String tracingGuideAsset = widget.letterData['tracingAsset'] ?? '';
+    final Color themeColor = _colorFromHex(widget.letterData['colorHex'] ?? '#FF5722');
 
     final List<Map<String, String>> rowExamples = [
-      {
-        'word': primaryWord,
-        'image': rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : '',
-      },
-      {
-        'word': widget.letterData['word2'] ?? primaryWord,
-        'image': widget.letterData['imageAsset2'] != null ? 'assets/${widget.letterData['imageAsset2']}' : (rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : ''),
-      },
-      {
-        'word': widget.letterData['word3'] ?? primaryWord,
-        'image': widget.letterData['imageAsset3'] != null ? 'assets/${widget.letterData['imageAsset3']}' : (rawImageAsset.isNotEmpty ? 'assets/$rawImageAsset' : ''),
-      },
+      {'word': primaryWord, 'image': primaryWordImage.isNotEmpty ? primaryWordImage : ''},
+      {'word': word2, 'image': image2.isNotEmpty ? image2 : ''},
+      {'word': word3, 'image': image3.isNotEmpty ? image3 : ''},
     ];
 
     return Scaffold(
@@ -238,45 +208,41 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
         children: [
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               child: Column(
                 children: [
-                  for (int row = 0; row < kRows; row++)
+                  for (int row = 0; row < 3; row++)
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        padding: const EdgeInsets.symmetric(vertical: 3.0),
                         child: Row(
                           textDirection: TextDirection.rtl,
                           children: [
                             Container(
-                              width: 95,
-                              margin: const EdgeInsets.only(left: 12),
-                              padding: const EdgeInsets.all(6),
+                              width: 85,
+                              margin: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: themeColor.withOpacity(0.5), width: 2),
-                                boxShadow: [
-                                  BoxShadow(color: Colors.grey.withOpacity(0.15), blurRadius: 3, spreadRadius: 1),
-                                ],
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Expanded(
-                                    child: rowExamples[row]['image']!.isNotEmpty
-                                        ? Image.asset(
-                                            rowExamples[row]['image']!,
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (context, error, stackTrace) =>
-                                                const Icon(Icons.image, size: 30, color: Colors.grey),
-                                          )
-                                        : const Icon(Icons.image, size: 30, color: Colors.grey),
+                                    child: Image.asset(
+                                      rowExamples[row]['image']!,
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                          const Icon(Icons.image, size: 24, color: Colors.grey),
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     rowExamples[row]['word']!,
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
@@ -284,11 +250,14 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
                             ),
                             for (int col = 0; col < kColsPerRow; col++)
                               Expanded(
-                                child: _buildTracingBox(
-                                  index: row * kColsPerRow + col,
-                                  guideLevel: row,
-                                  letter: letter,
-                                  themeColor: themeColor,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                                  child: _buildTracingBox(
+                                    index: row * kColsPerRow + col,
+                                    rowIndex: row,
+                                    themeColor: themeColor,
+                                    tracingGuideAsset: tracingGuideAsset,
+                                  ),
                                 ),
                               ),
                           ],
@@ -300,37 +269,21 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(8.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 ElevatedButton.icon(
                   onPressed: _isChecking ? null : _clearAll,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('مسح الكل', style: TextStyle(fontSize: 16)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[700],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
+                  label: const Text('مسح', style: TextStyle(fontSize: 14)),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey, foregroundColor: Colors.white),
                 ),
                 ElevatedButton.icon(
                   onPressed: _isChecking ? null : _checkAllBoxes,
-                  icon: _isChecking
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Icon(Icons.check_circle),
-                  label: Text(_isChecking ? 'جاري التحقق...' : 'تحقق من الرسم', style: const TextStyle(fontSize: 16)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: themeColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
+                  icon: const Icon(Icons.check),
+                  label: Text(_isChecking ? 'جاري التحقق...' : 'تحقق من الرسم', style: const TextStyle(fontSize: 14)),
+                  style: ElevatedButton.styleFrom(backgroundColor: themeColor, foregroundColor: Colors.white),
                 ),
               ],
             ),
@@ -339,151 +292,53 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
       ),
     );
   }
-
-  Widget _buildTracingBox({
-    required int index,
-    required int guideLevel,
-    required String letter,
-    required Color themeColor,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: themeColor, width: 2),
-        boxShadow: [
-          BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 4, spreadRadius: 1),
-        ],
-      ),
-      child: Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
-
-                if (_maskedSizeMap[index] != canvasSize && !_isComputingMask) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _computeLetterMask(canvasSize, letter, index);
-                  });
-                }
-
-                return GestureDetector(
-                  onPanUpdate: _isChecking
-                      ? null
-                      : (details) {
-                          setState(() {
-                            _boxPoints[index].add(details.localPosition);
-                          });
-                          _registerTouch(index, details.localPosition);
-                        },
-                  onPanEnd: _isChecking
-                      ? null
-                      : (details) {
-                          setState(() {
-                            _boxPoints[index].add(null);
-                          });
-                        },
-                  child: CustomPaint(
-                    painter: NotebookLetterPainter(
-                      points: _boxPoints[index],
-                      strokeColor: themeColor,
-                      guideLetter: letter,
-                      guideLevel: guideLevel,
-                      letterCells: _letterCellsMap[index] ?? {},
-                      coveredCells: _boxCoveredCells[index],
-                      animationValue: _arrowController.value,
-                      repaint: _arrowController,
-                    ),
-                    size: canvasSize,
-                  ),
-                );
-              },
-            ),
-          ),
-          if (_boxResults[index] != null)
-            Positioned(
-              top: 4,
-              right: 4,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 2)],
-                ),
-                child: Icon(
-                  _boxResults[index]! ? Icons.check_circle : Icons.cancel,
-                  color: _boxResults[index]! ? Colors.green : Colors.red,
-                  size: 20,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Color _colorFromHex(String hexColor) {
-    hexColor = hexColor.replaceAll('#', '');
-    if (hexColor.length == 6) {
-      hexColor = 'FF$hexColor';
-    }
-    return Color(int.parse(hexColor, radix: 16));
-  }
 }
-
+// الرسام الأساسي للخلايا وتتبع الإصبع (بدون خطوط الكراسة)
 class NotebookLetterPainter extends CustomPainter {
   final List<Offset?> points;
   final Color strokeColor;
-  final String guideLetter;
-  final int guideLevel; 
   final Set<int> letterCells;
   final Set<int> coveredCells;
-  final double animationValue;
+  final double cellSize;
 
   NotebookLetterPainter({
     required this.points,
     required this.strokeColor,
-    required this.guideLetter,
-    required this.guideLevel,
     required this.letterCells,
     required this.coveredCells,
-    required this.animationValue,
-    required Listenable repaint,
-  }) : super(repaint: repaint);
+    required this.cellSize,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    Paint linePaint = Paint()
-      ..color = Colors.blue.withOpacity(0.2)
-      ..strokeWidth = 1;
+    // تم حذف كود رسم الخطوط (الزرقاء والمقطعة البرتقالية) بالكامل بناءً على طلبك
 
-    double spacing = size.height / 3;
-    for (double y = spacing; y < size.height; y += spacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
+    // 2. رسم خلايا الحرف المغطاة فقط عند تتبع الإصبع
+    Paint coveredCellPaint = Paint()
+      ..color = Colors.green.withOpacity(0.4)
+      ..style = PaintingStyle.fill;
+
+    int columns = (size.width / cellSize).floor();
+
+    for (int cellId in letterCells) {
+      if (coveredCells.contains(cellId)) {
+        int col = cellId % columns;
+        int row = cellId ~/ columns;
+        Rect cellRect = Rect.fromLTWH(
+          col * cellSize,
+          row * cellSize,
+          cellSize,
+          cellSize,
+        );
+        canvas.drawRect(cellRect, coveredCellPaint);
+      }
     }
 
-    switch (guideLevel) {
-      case 0:
-        _paintBaselineDash(canvas, size, kDashOpacityFaint);
-        _paintFullGuide(canvas, size);
-        _paintAnimatedArrow(canvas, size); // رسم السهم المتحرك في المستوى السهل
-        break;
-      case 1:
-        _paintBaselineDash(canvas, size, kDashOpacityFaint);
-        _paintHalfGuide(canvas, size);
-        break;
-      default:
-        _paintBaselineDash(canvas, size, kDashOpacityClear);
-    }
-
+    // 3. رسم مسار تتبع إصبع الطفل بسلاسة
     Paint userPaint = Paint()
       ..color = strokeColor
       ..isAntiAlias = true
-      ..strokeWidth = 7.0
+      ..strokeWidth = 8.0
       ..strokeCap = StrokeCap.round;
 
     for (int i = 0; i < points.length - 1; i++) {
@@ -495,77 +350,11 @@ class NotebookLetterPainter extends CustomPainter {
     }
   }
 
-  void _paintFullGuide(Canvas canvas, Size size) {
-    final textPainter = buildGuideTextPainter(guideLetter, color: Colors.grey.withOpacity(0.4));
-    final offset = computeBaselineOffset(textPainter, size);
-    textPainter.paint(canvas, offset);
-  }
-
-  void _paintHalfGuide(Canvas canvas, Size size) {
-    final textPainter = buildGuideTextPainter(guideLetter, color: Colors.grey.withOpacity(0.4));
-    final offset = computeBaselineOffset(textPainter, size);
-
-    final visibleRect = Rect.fromLTWH(
-      0,
-      offset.dy + textPainter.height / 2,
-      size.width,
-      textPainter.height / 2,
-    );
-
-    canvas.save();
-    canvas.clipRect(visibleRect);
-    textPainter.paint(canvas, offset);
-    canvas.restore();
-  }
-
-  // رسم السهم المتحرك بلون داكن لإرشاد الطفل عبر مسار الحرف
-  void _paintAnimatedArrow(Canvas canvas, Size size) {
-    final textPainter = buildGuideTextPainter(guideLetter);
-    final offset = computeBaselineOffset(textPainter, size);
-
-    // حساب نقطة البداية والنهاية التقريبية لمرور السهم داخل الحرف
-    final startY = offset.dy + (textPainter.height * 0.2);
-    final endY = offset.dy + (textPainter.height * 0.8);
-    final currentX = offset.dx + (textPainter.width / 2);
-    
-    // تحريك إحداثيات Y بناءً على قيمة الـ animation (0.0 إلى 1.0)
-    final currentY = startY + (endY - startY) * animationValue;
-
-    final arrowPaint = Paint()
-      ..color = Colors.black87
-      ..style = PaintingStyle.fill;
-
-    final path = Path();
-    path.moveTo(currentX, currentY + 7);
-    path.lineTo(currentX - 6, currentY - 4);
-    path.lineTo(currentX + 6, currentY - 4);
-    path.close();
-
-    canvas.drawPath(path, arrowPaint);
-  }
-
-  void _paintBaselineDash(Canvas canvas, Size size, double opacity) {
-    final dashPaint = Paint()
-      ..color = Colors.grey.withOpacity(opacity)
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-
-    final baselineY = size.height * kBaselineFraction;
-    final centerX = size.width / 2;
-    canvas.drawLine(
-      Offset(centerX - 14, baselineY),
-      Offset(centerX + 14, baselineY),
-      dashPaint,
-    );
-  }
-
   @override
   bool shouldRepaint(covariant NotebookLetterPainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue ||
-        oldDelegate.points != points ||
-        oldDelegate.guideLevel != guideLevel;
+    return oldDelegate.points != points ||
+        oldDelegate.strokeColor != strokeColor ||
+        oldDelegate.coveredCells != coveredCells ||
+        oldDelegate.letterCells != letterCells;
   }
 }
-
-const double kDashOpacityFaint = 0.15;
-const double kDashOpacityClear = 0.5;

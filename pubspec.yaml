@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.0.0 
+  
 
 dev_dependencies:
   flutter_test:
@@ -21,9 +22,9 @@ flutter:
   assets:
     - assets/data/
     - assets/images/letters/
-    - assets/audio/letters_name/
     - assets/audio/letter_word/
-
+    - assets/audio/letters_name/
+    - assets/audio/sounds/
   fonts:
     - family: Cairo
       fonts:

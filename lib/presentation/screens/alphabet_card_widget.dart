@@ -24,7 +24,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
   
-  bool _isPlayingSound = false; // 💡 متغير لتتبع حالة التشغيل والإضاءة
+  bool _isPlayingSound = false; // متغير لتتبع حالة التشغيل والإضاءة
 
   @override
   void initState() {
@@ -54,6 +54,13 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     super.dispose();
   }
 
+  String _getPureLetter(String rawLetter) {
+    return rawLetter
+        .replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '')
+        .replaceAll('ـ', '')
+        .trim();
+  }
+
   Future<void> _playSound(String assetPath) async {
     if (assetPath.isEmpty) return;
     try {
@@ -64,23 +71,59 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     }
   }
 
-  Future<void> _playCombinedAudio(String combinedPath) async {
-    if (combinedPath.isEmpty) return;
+  // دالة التشغيل المتتابع (الملف الأول + فاصل 0.7 ثانية + الملف الثاني)
+Future<void> _playCombinedAudio(String firstPath, String secondPath) async {
+    debugPrint("🎙️ [AudioFlow] Start playing. First: $firstPath, Second: $secondPath");
+
+    if (firstPath.isEmpty) {
+      debugPrint("❌ [AudioFlow] First path is empty!");
+      return;
+    }
+    
     try {
+      // 1. إيقاف أي صوت قيد التشغيل حالياً
       await widget.audioPlayer.stop();
-      await widget.audioPlayer.play(AssetSource(combinedPath));
+
+      // 2. تفعيل التوهج المضيء
+      setState(() {
+        _isPlayingSound = true;
+      });
+
+      // 3. تشغيل الملف الصوتي الأول
+      debugPrint("▶️ [AudioFlow] Playing first audio...");
+      await widget.audioPlayer.play(AssetSource(firstPath));
+
+      // 4. الانتظار حتى ينتهي الملف الأول تماماً
+      await widget.audioPlayer.onPlayerComplete.first;
+      debugPrint("✅ [AudioFlow] First audio finished!");
+
+      // 5. التحقق مما إذا كان الملف الثاني موجوداً
+      if (secondPath.isNotEmpty) {
+        debugPrint("⏳ [AudioFlow] Waiting 0.7 seconds before second audio...");
+        await Future.delayed(const Duration(milliseconds: 700));
+
+        debugPrint("▶️ [AudioFlow] Playing second audio: $secondPath");
+        await widget.audioPlayer.play(AssetSource(secondPath));
+        
+        // الانتظار حتى ينتهي الملف الثاني أيضاً
+        await widget.audioPlayer.onPlayerComplete.first;
+        debugPrint("✅ [AudioFlow] Second audio finished!");
+      } else {
+        debugPrint("⚠️ [AudioFlow] Second path is empty, skipped!");
+      }
     } catch (e) {
-      debugPrint("Error playing combined sound: $e");
+      debugPrint("❌ [AudioFlow Error]: $e");
+    } finally {
+      debugPrint("🛑 [AudioFlow] Ending sequence, stopping glow.");
+      if (mounted) {
+        setState(() {
+          _isPlayingSound = false;
+        });
+      }
     }
   }
 
-  String _getPureLetter(String rawLetter) {
-    return rawLetter
-        .replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '')
-        .replaceAll('ـ', '')
-        .trim();
-  }
-
+  // دالة بناء وعرض صورة الحرف
   Widget _buildLetterImage(String rawImageAsset) {
     if (rawImageAsset.isEmpty) {
       return Container(
@@ -92,19 +135,18 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white, // خلفية بيضاء للبطاقة
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: ShaderMask(
-          // 💡 دمج ذكي لإزالة أي خلفية رمادية أو مربعات وجعلها تندمج مع الأبيض
           shaderCallback: (Rect bounds) {
             return const LinearGradient(
               colors: [Colors.white, Colors.white],
             ).createShader(bounds);
           },
-          blendMode: BlendMode.dstOver, // وضع الخلفية البيضاء كطبقة خلف الصورة تماماً
+          blendMode: BlendMode.dstOver,
           child: Container(
             color: Colors.white,
             child: Image.asset(
@@ -140,7 +182,6 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
       height: containerHeight,
       child: Padding(
         padding: EdgeInsets.only(top: topPadding),
-        // 💡 إحاطة الحرف بـ ScaleTransition لجعله ينبض بشكل دوري ومستمر
         child: ScaleTransition(
           scale: _pulseAnimation,
           child: AnimatedBuilder(
@@ -317,34 +358,40 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                           ),
                         ),
                         
-                      // 2. الصورة مع خلفية بيضاء ونبضة مستمرة وتوهج مضيء
-                      SizedBox(
-                        height: cardHeight * 0.38,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
-                          child: GestureDetector(
-                            onTap: () => _playCombinedAudio(widget.letter.combinedAudio),
-                            child: ScaleTransition(
-                              scale: _pulseAnimation, // إعادة نبض الصورة بجانب الحرف
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: _isPlayingSound
-                                      ? [
-                                          const BoxShadow(
-                                            color: Colors.yellowAccent,
-                                            blurRadius: 15,
-                                            spreadRadius: 3,
-                                          )
-                                        ]
-                                      : [],
+                        // 2. الصورة مع خلفية بيضاء ونبضة مستمرة وتوهج مضيء
+                        SizedBox(
+                          height: cardHeight * 0.38,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: cardHeight * 0.05),
+                            child: GestureDetector(
+                              onTap: () {
+                                // تشغيل الملف الأول + فاصل 0.7 ثانية + الملف الثاني (التجريبي حالياً)
+                                _playCombinedAudio(
+                                  widget.letter.combinedAudio, // الملف الأول
+                                  widget.letter.secondAudio,  // الملف الثاني التجريبي
+                                );
+                              },
+                              child: ScaleTransition(
+                                scale: _pulseAnimation,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    boxShadow: _isPlayingSound
+                                        ? [
+                                            const BoxShadow(
+                                              color: Colors.yellowAccent,
+                                              blurRadius: 15,
+                                              spreadRadius: 3,
+                                            )
+                                          ]
+                                        : [],
+                                   ),
+                                  child: _buildLetterImage(widget.letter.imageAsset),
                                 ),
-                                child: _buildLetterImage(widget.letter.imageAsset),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
                         SizedBox(
                           height: cardHeight * 0.16,
@@ -391,7 +438,9 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                               'imageAsset3': widget.letter.imageAsset3,
                               'audioLetter': widget.letter.audioName,
                               'audioWord': widget.letter.combinedAudio,
+                              'tracingAsset': widget.letter.tracingAsset,
                               'colorHex': widget.letter.colorHex,
+                              'svgPath': widget.letter.svgPath,
                             },
                           ),
                         ),
