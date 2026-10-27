@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
-/// نموذج بيانات مستويات الصعوبة لحرف الألف
+/// نموذج بيانات مستويات الصعوبة لكل حرف مع صوره وكلماته المستقلة
 class LevelData {
   final String word;
   final String highlightedLetter;
-  final String remainingWord;
   final String imagePath;
   final double opacity;
 
   const LevelData({
     required this.word,
     required this.highlightedLetter,
-    required this.remainingWord,
     required this.imagePath,
     required this.opacity,
   });
@@ -28,35 +26,32 @@ class TracingScreen extends StatefulWidget {
 }
 
 class _TracingScreenState extends State<TracingScreen> {
-  // مستويات الصعوبة الثلاثة المعتمدة لحرف الألف
-  final List<LevelData> _levels = const [
+  // تعريف المستويات الثلاثة بحيث يستقل كل مستوى بصورته وكلمته وحرفه من ملف البيانات
+  late final List<LevelData> _levels = [
     LevelData(
-      word: 'أَسَدٌ',
-      highlightedLetter: 'أَ',
-      remainingWord: 'سَدٌ',
-      imagePath: 'assets/images/lion.png',
-      opacity: 0.70, // المستوى الأول: شفافية إرشادية 70%
+      word: widget.letterData['word'] ?? '',
+      highlightedLetter: widget.letterData['letter'] ?? '',
+      imagePath: widget.letterData['imageAsset'] ?? '', // المستوى الأول وصورته الخاصة
+      opacity: 0.70, 
     ),
     LevelData(
-      word: 'أُرْنُبٌ',
-      highlightedLetter: 'أُ',
-      remainingWord: 'رْنُبٌ',
-      imagePath: 'assets/images/rabbit.png',
-      opacity: 0.35, // المستوى الثاني: شفافية متوسطة 35%
+      word: widget.letterData['word2'] ?? '',
+      highlightedLetter: widget.letterData['letter'] ?? '',
+      imagePath: widget.letterData['imageAsset2'] ?? '', // المستوى الثاني وصورته الخاصة
+      opacity: 0.35, 
     ),
     LevelData(
-      word: 'إِبْرِيقٌ',
-      highlightedLetter: 'إِ',
-      remainingWord: 'بْرِيقٌ',
-      imagePath: 'assets/images/teapot.png',
-      opacity: 0.12, // المستوى الثالث: شفافية خفيفة 12%
+      word: widget.letterData['word3'] ?? '',
+      highlightedLetter: widget.letterData['letter'] ?? '',
+      imagePath: widget.letterData['imageAsset3'] ?? '', // المستوى الثالث وصورته الخاصة
+      opacity: 0.12, 
     ),
   ];
 
   int _currentLevelIndex = 0;
   bool _isChecking = false;
 
-  // تخزين نقاط الرسم للإطارات الثلاثة المتجاورة (0, 1, 2)
+  // تخزين نقاط الرسم للإطارات الثلاثة المتجاورة
   final Map<int, List<Offset?>> _boxPoints = {0: [], 1: [], 2: []};
 
   void _clearCurrentCanvas() {
@@ -137,12 +132,13 @@ class _TracingScreenState extends State<TracingScreen> {
     final currentLevel = _levels[_currentLevelIndex];
     final Color themeColor = _colorFromHex(widget.letterData['colorHex'] ?? '#FF9800');
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final String letterName = widget.letterData['letterName'] ?? 'الحرف';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6F9),
       appBar: AppBar(
         title: Text(
-          'تتبع حرف الألف - المستوى (${_currentLevelIndex + 1} من ${_levels.length})',
+          'تتبع $letterName - المستوى (${_currentLevelIndex + 1} من ${_levels.length})',
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -154,14 +150,12 @@ class _TracingScreenState extends State<TracingScreen> {
           padding: const EdgeInsets.all(12.0),
           child: Column(
             children: [
-              // تخطيط الشاشة المتجاوب حسب الوضع (Landscape أو Portrait)
               Expanded(
                 child: isLandscape
                     ? _buildLandscapeLayout(currentLevel, themeColor)
                     : _buildPortraitLayout(currentLevel, themeColor),
               ),
               const SizedBox(height: 12),
-              // شريط الأزرار السفلي الثابت بارتفاع 52px
               _buildControlBar(themeColor),
             ],
           ),
@@ -170,18 +164,15 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// تخطيط الوضع الأفقي (Landscape)
   Widget _buildLandscapeLayout(LevelData level, Color themeColor) {
     return Row(
       textDirection: TextDirection.rtl,
       children: [
-        // بطاقة الكلمة والصورة (28% من العرض)
         Expanded(
           flex: 28,
           child: _buildWordAndImageCard(level, themeColor),
         ),
         const SizedBox(width: 12),
-        // الإطارات الثلاثة المتجاورة أفقياً (72% من العرض)
         Expanded(
           flex: 72,
           child: _buildTracingFramesRow(level, themeColor),
@@ -190,17 +181,14 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// تخطيط الوضع العمودي (Portrait)
   Widget _buildPortraitLayout(LevelData level, Color themeColor) {
     return Column(
       children: [
-        // بطاقة الكلمة والصورة في الأعلى
         Expanded(
           flex: 35,
           child: _buildWordAndImageCard(level, themeColor),
         ),
         const SizedBox(height: 12),
-        // الإطارات الثلاثة المتجاورة في الأسفل
         Expanded(
           flex: 65,
           child: _buildTracingFramesRow(level, themeColor),
@@ -209,7 +197,7 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// بطاقة عرض الكلمة والصورة الإرشادية مع تمييز الحرف والحركة
+  /// بطاقة عرض الكلمة والصورة الخاصة بالمستوى الحالي مع مطابقة تامة لملف البيانات
   Widget _buildWordAndImageCard(LevelData level, Color themeColor) {
     return Container(
       width: double.infinity,
@@ -231,7 +219,7 @@ class _TracingScreenState extends State<TracingScreen> {
         children: [
           Expanded(
             child: Image.asset(
-              level.imagePath,
+              level.imagePath, // 👈 عرض صورة المستوى المحددة بدقة من JSON
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.image,
@@ -241,30 +229,14 @@ class _TracingScreenState extends State<TracingScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          // اسم الكلمة مع تمييز الحرف والحركة باللون الأحمر البارز
-          RichText(
+          Text(
+            level.word, // 👈 عرض الكلمة الخاصة بهذا المستوى بدقة تامة
             textDirection: TextDirection.rtl,
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: level.highlightedLetter,
-                  style: const TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFE53935), // أحمر بارز للحرف والحركة
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-                TextSpan(
-                  text: level.remainingWord,
-                  style: const TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C3E50),
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-              ],
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2C3E50),
+              fontFamily: 'Cairo',
             ),
           ),
         ],
@@ -272,7 +244,6 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// صف الإطارات الثلاثة المتجاورة أفقياً بنفس مستوى الشفافية
   Widget _buildTracingFramesRow(LevelData level, Color themeColor) {
     return Row(
       textDirection: TextDirection.rtl,
@@ -291,7 +262,7 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// بناء الإطار الطولي الواحد بحجم حرف الألف المعتمد (152px ارتفاع، 26px سُمْك)
+  /// إطار التتبع مع مسار التوجيه المرتبط بملف البيانات وملء الإطار بنسبة 85%
   Widget _buildSingleTracingFrame({
     required int boxIndex,
     required double opacity,
@@ -312,68 +283,81 @@ class _TracingScreenState extends State<TracingScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
-        child: Stack(
-          children: [
-            // خلفية حرف الألف الموجه الإرشادي بارتفاع 152px
-            Center(
-              child: Opacity(
-                opacity: opacity,
-                child: SizedBox(
-                  height: 400, // 👈 الارتفاع الصافي المعتمد لحرف الألف
-                  child: Image.asset(
-                    widget.letterData['tracingAsset'] ?? 'assets/images/alif_guide.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return CustomPaint(
-                        size: const Size(60, 400),
-                        painter: AlifGuideFallbackPainter(strokeWidth: 26),
-                      );
-                    },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final double targetHeight = constraints.maxHeight * 0.85;
+
+            return Stack(
+              children: [
+                // خلفية الحرف الموجه الإرشادي المستمَد من tracingAsset في ملف البيانات
+                Center(
+                  child: Opacity(
+                    opacity: opacity,
+                    child: SizedBox(
+                      height: targetHeight,
+                      child: Image.asset(
+                        widget.letterData['tracingAsset'] ?? '',
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return CustomPaint(
+                            size: Size(targetHeight * 0.4, targetHeight),
+                            painter: AlifGuideFallbackPainter(strokeWidth: 26),
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            // لوحة الرسم والتتبع فوق الحرف
-            GestureDetector(
-              onPanUpdate: _isChecking
-                  ? null
-                  : (details) {
-                      RenderBox renderBox = context.findRenderObject() as RenderBox;
-                      Offset localPosition = renderBox.globalToLocal(details.globalPosition);
-                      setState(() {
-                        _boxPoints[boxIndex]!.add(localPosition);
-                      });
-                    },
-              onPanEnd: _isChecking
-                  ? null
-                  : (details) {
-                      setState(() {
-                        _boxPoints[boxIndex]!.add(null);
-                      });
-                    },
-              child: CustomPaint(
-                painter: TracingPainter(
-                  points: _boxPoints[boxIndex] ?? [],
-                  strokeColor: const Color(0xFFD84315),
-                  strokeWidth: 26.0, // 👈 سُمك الخط الثابت 26px
+                // لوحة الرسم والتتبع مع دعم السحب المستمر
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: _isChecking
+                      ? null
+                      : (details) {
+                          setState(() {
+                            _boxPoints[boxIndex] ??= [];
+                            _boxPoints[boxIndex]!.add(details.localPosition);
+                          });
+                        },
+                  onPanUpdate: _isChecking
+                      ? null
+                      : (details) {
+                          setState(() {
+                            _boxPoints[boxIndex] ??= [];
+                            _boxPoints[boxIndex]!.add(details.localPosition);
+                          });
+                        },
+                  onPanEnd: _isChecking
+                      ? null
+                      : (details) {
+                          setState(() {
+                            _boxPoints[boxIndex] ??= [];
+                            _boxPoints[boxIndex]!.add(null);
+                          });
+                        },
+                  child: CustomPaint(
+                    painter: TracingPainter(
+                      points: _boxPoints[boxIndex] ?? [],
+                      strokeColor: const Color(0xFFD84315),
+                      strokeWidth: 26.0,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
-                child: Container(color: Colors.transparent),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  /// شريط التحكم السفلي الثابت بارتفاع 52px
   Widget _buildControlBar(Color themeColor) {
     return SizedBox(
       height: 52,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // زر السابق
           ElevatedButton.icon(
             onPressed: _currentLevelIndex > 0 ? _goToPreviousLevel : null,
             icon: const Icon(Icons.arrow_forward, size: 20),
@@ -386,7 +370,6 @@ class _TracingScreenState extends State<TracingScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          // زر مسح
           ElevatedButton.icon(
             onPressed: _isChecking ? null : _clearCurrentCanvas,
             icon: const Icon(Icons.refresh, size: 20),
@@ -398,7 +381,6 @@ class _TracingScreenState extends State<TracingScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          // زر تحقق
           ElevatedButton.icon(
             onPressed: _isChecking ? null : _checkProgress,
             icon: const Icon(Icons.check_circle, size: 20),
@@ -413,7 +395,6 @@ class _TracingScreenState extends State<TracingScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          // زر التالي
           ElevatedButton.icon(
             onPressed: _currentLevelIndex < _levels.length - 1 ? _goToNextLevel : null,
             icon: const Icon(Icons.arrow_back, size: 20),
@@ -432,7 +413,6 @@ class _TracingScreenState extends State<TracingScreen> {
   }
 }
 
-/// رسام خطوط التتبع لأصبع الطفل
 class TracingPainter extends CustomPainter {
   final List<Offset?> points;
   final Color strokeColor;
@@ -465,7 +445,6 @@ class TracingPainter extends CustomPainter {
   bool shouldRepaint(covariant TracingPainter oldDelegate) => true;
 }
 
-/// رسام احتياطي لتجسيد حرف الألف في حال لم تتوفر الأصول الخارجية
 class AlifGuideFallbackPainter extends CustomPainter {
   final double strokeWidth;
   AlifGuideFallbackPainter({required this.strokeWidth});
