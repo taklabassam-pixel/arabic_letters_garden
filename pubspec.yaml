@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.0.0 
+  confetti: ^0.7.0
   
 
 dev_dependencies:
@@ -25,6 +26,7 @@ flutter:
     - assets/audio/letter_word/
     - assets/audio/letters_name/
     - assets/audio/sounds/
+    - assets/audio/
   fonts:
     - family: Cairo
       fonts:

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
+import 'package:audioplayers/audioplayers.dart'; // 🎵 مكتبة الصوتيات المستقلة لكل بطاقة
+import 'package:confetti/confetti.dart';  
+import '../../letter_paths/arabic_letter_paths.dart';
 
-/// نموذج بيانات مستويات الصعوبة لكل حرف مع صوره وكلماته المستقلة
 class LevelData {
   final String word;
   final String highlightedLetter;
@@ -16,6 +18,68 @@ class LevelData {
   });
 }
 
+/// 📐 محرك تقييم التتبع الهندسي الدقيق والمضبوط
+class TracingEvaluationEngine {
+  static List<Offset> extractWaypoints(ui.Path path, {int sampleCount = 35}) {
+    List<Offset> waypoints = [];
+    for (ui.PathMetric metric in path.computeMetrics()) {
+      double totalLength = metric.length;
+      for (int i = 0; i <= sampleCount; i++) {
+        double distance = (totalLength / sampleCount) * i;
+        ui.Tangent? tangent = metric.getTangentForOffset(distance);
+        if (tangent != null) {
+          waypoints.add(tangent.position);
+        }
+      }
+    }
+    return waypoints;
+  }
+
+  static bool validateStrokePath({
+    required List<Offset?> userPoints,
+    required List<Offset> waypoints,
+    required double maxAllowedDeviation,
+  }) {
+    List<Offset> activePoints = userPoints.whereType<Offset>().toList();
+    
+    if (activePoints.length < 12 || waypoints.isEmpty) {
+      return false; 
+    }
+
+    int matchedWaypointsCount = 0;
+    int currentWaypointIndex = 0;
+    int outOfBoundsPoints = 0;
+
+    for (Offset userPoint in activePoints) {
+      bool isNearAnyWaypoint = false;
+
+      for (int i = currentWaypointIndex; i < waypoints.length; i++) {
+        double distance = (userPoint - waypoints[i]).distance;
+
+        if (distance <= maxAllowedDeviation) {
+          isNearAnyWaypoint = true;
+          if (i >= currentWaypointIndex) {
+            currentWaypointIndex = i;
+            matchedWaypointsCount++;
+          }
+          break;
+        }
+      }
+
+      if (!isNearAnyWaypoint) {
+        outOfBoundsPoints++;
+      }
+    }
+
+    double deviationRatio = outOfBoundsPoints / activePoints.length;
+    
+    bool hasCompletedPath = matchedWaypointsCount >= (waypoints.length * 0.45); 
+    bool hasValidDeviation = deviationRatio <= 0.25;
+
+    return hasCompletedPath && hasValidDeviation;
+  }
+}
+
 class TracingScreen extends StatefulWidget {
   final Map<String, dynamic> letterData;
 
@@ -26,39 +90,76 @@ class TracingScreen extends StatefulWidget {
 }
 
 class _TracingScreenState extends State<TracingScreen> {
-  // تعريف المستويات الثلاثة بحيث يستقل كل مستوى بصورته وكلمته وحرفه من ملف البيانات
   late final List<LevelData> _levels = [
     LevelData(
       word: widget.letterData['word'] ?? '',
       highlightedLetter: widget.letterData['letter'] ?? '',
-      imagePath: widget.letterData['imageAsset'] ?? '', // المستوى الأول وصورته الخاصة
+      imagePath: widget.letterData['imageAsset'] ?? '',
       opacity: 0.70, 
     ),
     LevelData(
       word: widget.letterData['word2'] ?? '',
       highlightedLetter: widget.letterData['letter'] ?? '',
-      imagePath: widget.letterData['imageAsset2'] ?? '', // المستوى الثاني وصورته الخاصة
+      imagePath: widget.letterData['imageAsset2'] ?? '',
       opacity: 0.35, 
     ),
     LevelData(
       word: widget.letterData['word3'] ?? '',
       highlightedLetter: widget.letterData['letter'] ?? '',
-      imagePath: widget.letterData['imageAsset3'] ?? '', // المستوى الثالث وصورته الخاصة
+      imagePath: widget.letterData['imageAsset3'] ?? '',
       opacity: 0.12, 
     ),
   ];
 
   int _currentLevelIndex = 0;
-  bool _isChecking = false;
 
-  // تخزين نقاط الرسم للإطارات الثلاثة المتجاورة
-  final Map<int, List<Offset?>> _boxPoints = {0: [], 1: [], 2: []};
+  // الخرائط لتخزين بيانات كل مستوى وكل بطاقة بشكل مستقل تماماً
+  final Map<int, Map<int, List<Offset?>>> _levelsPoints = {
+    0: {0: [], 1: [], 2: []},
+    1: {0: [], 1: [], 2: []},
+    2: {0: [], 1: [], 2: []},
+  };
 
-  void _clearCurrentCanvas() {
+  final Map<int, Map<int, int>> _levelsStatus = {
+    0: {0: 0, 1: 0, 2: 0},
+    1: {0: 0, 1: 0, 2: 0},
+    2: {0: 0, 1: 0, 2: 0},
+  };
+
+  final Map<int, Map<int, bool>> _levelsChecking = {
+    0: {0: false, 1: false, 2: false},
+    1: {0: false, 1: false, 2: false},
+    2: {0: false, 1: false, 2: false},
+  };
+
+  final Map<int, Map<int, Size>> _levelsActualSizes = {
+    0: {},
+    1: {},
+    2: {},
+  };
+
+  // 🎵 مشغل الصوتيات ومتحكم الاحتفال للبطاقات
+  late final AudioPlayer _audioPlayer;
+  late final ConfettiController _confettiController;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioPlayer = AudioPlayer();
+    _confettiController = ConfettiController(duration: const Duration(milliseconds: 1500));
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    _confettiController.dispose();
+    super.dispose();
+  }
+
+  void _clearBox(int levelIndex, int boxIndex) {
     setState(() {
-      _boxPoints[0] = [];
-      _boxPoints[1] = [];
-      _boxPoints[2] = [];
+      _levelsPoints[levelIndex]?[boxIndex] = [];
+      _levelsStatus[levelIndex]?[boxIndex] = 0;
     });
   }
 
@@ -66,7 +167,6 @@ class _TracingScreenState extends State<TracingScreen> {
     if (_currentLevelIndex < _levels.length - 1) {
       setState(() {
         _currentLevelIndex++;
-        _clearCurrentCanvas();
       });
     }
   }
@@ -75,46 +175,51 @@ class _TracingScreenState extends State<TracingScreen> {
     if (_currentLevelIndex > 0) {
       setState(() {
         _currentLevelIndex--;
-        _clearCurrentCanvas();
       });
     }
   }
 
-  void _checkProgress() {
+  /// 🔬 تحقق مستقل تماماً لكل بطاقة مع تفعيل الصوت والاحتفال عند النجاح
+  void _checkSpecificBox(int levelIndex, int boxIndex) async {
     setState(() {
-      _isChecking = true;
+      _levelsChecking[levelIndex]?[boxIndex] = true;
     });
 
-    int drawnBoxes = 0;
-    _boxPoints.forEach((key, points) {
-      if (points.any((element) => element != null)) {
-        drawnBoxes++;
-      }
-    });
+    final List<Offset?> userPoints = _levelsPoints[levelIndex]?[boxIndex] ?? [];
+    final Size actualBoxSize = _levelsActualSizes[levelIndex]?[boxIndex] ?? const Size(200, 300);
 
-    Future.delayed(const Duration(milliseconds: 500), () {
+    final String currentLetterKey = widget.letterData['letter'] ?? 'أ';
+    final ui.Path referenceLetterPath = ArabicLetterPaths.getPathForLetter(currentLetterKey, actualBoxSize);
+
+    final List<Offset> waypoints = TracingEvaluationEngine.extractWaypoints(referenceLetterPath, sampleCount: 40);
+
+    bool isSuccess = TracingEvaluationEngine.validateStrokePath(
+      userPoints: userPoints,
+      waypoints: waypoints,
+      maxAllowedDeviation: 54.0, 
+    );
+
+    Future.delayed(const Duration(milliseconds: 400), () async {
       if (mounted) {
         setState(() {
-          _isChecking = false;
+          _levelsChecking[levelIndex]?[boxIndex] = false;
+          _levelsStatus[levelIndex]?[boxIndex] = isSuccess ? 1 : 2;
         });
 
-        final String message = drawnBoxes == 0
-            ? 'الرجاء تتبع الحرف داخل الإطارات أولاً!'
-            : 'أحسنت يا بطل! أكملت الرسم في $drawnBoxes إطار بنجاح 🎉';
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            backgroundColor: drawnBoxes == 0 ? Colors.orange.shade800 : Colors.green.shade700,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        );
+        if (isSuccess) {
+          try {
+            await _audioPlayer.play(AssetSource('audio/success.mp3'));
+          } catch (e) {
+            debugPrint("Error playing success sound: $e");
+          }
+          _confettiController.play(); // 🎉 الاحتفال المستقل للبطاقة الناجحة
+        } else {
+          try {
+            await _audioPlayer.play(AssetSource('audio/wrong.mp3'));
+          } catch (e) {
+            debugPrint("Error playing fail sound: $e");
+          }
+        }
       }
     });
   }
@@ -139,26 +244,37 @@ class _TracingScreenState extends State<TracingScreen> {
       appBar: AppBar(
         title: Text(
           'تتبع $letterName - المستوى (${_currentLevelIndex + 1} من ${_levels.length})',
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
         ),
         centerTitle: true,
         backgroundColor: themeColor,
         elevation: 2,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            children: [
-              Expanded(
-                child: isLandscape
-                    ? _buildLandscapeLayout(currentLevel, themeColor)
-                    : _buildPortraitLayout(currentLevel, themeColor),
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: isLandscape
+                        ? _buildLandscapeLayout(currentLevel, themeColor)
+                        : _buildPortraitLayout(currentLevel, themeColor),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildMainControlBar(themeColor),
+                ],
               ),
-              const SizedBox(height: 12),
-              _buildControlBar(themeColor),
-            ],
-          ),
+            ),
+            ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [Colors.green, Colors.blue, Colors.pink, Colors.orange, Colors.purple],
+            ),
+          ],
         ),
       ),
     );
@@ -197,7 +313,6 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// بطاقة عرض الكلمة والصورة الخاصة بالمستوى الحالي مع مطابقة تامة لملف البيانات
   Widget _buildWordAndImageCard(LevelData level, Color themeColor) {
     return Container(
       width: double.infinity,
@@ -219,7 +334,7 @@ class _TracingScreenState extends State<TracingScreen> {
         children: [
           Expanded(
             child: Image.asset(
-              level.imagePath, // 👈 عرض صورة المستوى المحددة بدقة من JSON
+              level.imagePath,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.image,
@@ -230,7 +345,7 @@ class _TracingScreenState extends State<TracingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            level.word, // 👈 عرض الكلمة الخاصة بهذا المستوى بدقة تامة
+            level.word,
             textDirection: TextDirection.rtl,
             style: const TextStyle(
               fontSize: 32,
@@ -250,7 +365,7 @@ class _TracingScreenState extends State<TracingScreen> {
       children: [
         for (int i = 0; i < 3; i++) ...[
           Expanded(
-            child: _buildSingleTracingFrame(
+            child: _buildSingleTracingCardWithItsOwnButtons(
               boxIndex: i,
               opacity: level.opacity,
               themeColor: themeColor,
@@ -262,149 +377,202 @@ class _TracingScreenState extends State<TracingScreen> {
     );
   }
 
-  /// إطار التتبع مع مسار التوجيه المرتبط بملف البيانات وملء الإطار بنسبة 85%
-  Widget _buildSingleTracingFrame({
+  Widget _buildSingleTracingCardWithItsOwnButtons({
     required int boxIndex,
     required double opacity,
     required Color themeColor,
   }) {
+    int levelIdx = _currentLevelIndex;
+    int status = _levelsStatus[levelIdx]?[boxIndex] ?? 0;
+    bool isCheckingBox = _levelsChecking[levelIdx]?[boxIndex] ?? false;
+
+    Color frameBorderColor = themeColor;
+    if (status == 1) frameBorderColor = Colors.green;
+    if (status == 2) frameBorderColor = Colors.red;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: themeColor, width: 2.5),
+        border: Border.all(color: frameBorderColor, width: status != 0 ? 3.5 : 2.5),
         boxShadow: [
           BoxShadow(
-            color: themeColor.withOpacity(0.08),
+            color: frameBorderColor.withOpacity(0.12),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final double targetHeight = constraints.maxHeight * 0.85;
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    _levelsActualSizes[levelIdx]?[boxIndex] = Size(constraints.maxWidth, constraints.maxHeight);
+                    final double targetHeight = constraints.maxHeight * 0.85;
 
-            return Stack(
+                    return Stack(
+                      children: [
+                        Center(
+                          child: Opacity(
+                            opacity: opacity,
+                            child: SizedBox(
+                              height: targetHeight,
+                              child: Image.asset(
+                                widget.letterData['tracingAsset'] ?? '',
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return CustomPaint(
+                                    size: Size(targetHeight * 0.4, targetHeight),
+                                    painter: AlifGuideFallbackPainter(strokeWidth: 9.0),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onPanStart: isCheckingBox
+                              ? null
+                              : (details) {
+                                  setState(() {
+                                    _levelsPoints[levelIdx]?[boxIndex] ??= [];
+                                    _levelsPoints[levelIdx]?[boxIndex]!.add(details.localPosition);
+                                    _levelsStatus[levelIdx]?[boxIndex] = 0;
+                                  });
+                                },
+                          onPanUpdate: isCheckingBox
+                              ? null
+                              : (details) {
+                                  setState(() {
+                                    _levelsPoints[levelIdx]?[boxIndex] ??= [];
+                                    _levelsPoints[levelIdx]?[boxIndex]!.add(details.localPosition);
+                                  });
+                                },
+                          onPanEnd: isCheckingBox
+                              ? null
+                              : (details) {
+                                  setState(() {
+                                    _levelsPoints[levelIdx]?[boxIndex] ??= [];
+                                    _levelsPoints[levelIdx]?[boxIndex]!.add(null);
+                                  });
+                                },
+                          child: CustomPaint(
+                            painter: TracingPainter(
+                              points: _levelsPoints[levelIdx]?[boxIndex] ?? [],
+                              strokeColor: status == 1 ? Colors.green.shade700 : (status == 2 ? Colors.red.shade700 : const Color(0xFFD84315)),
+                              strokeWidth: 12.0,
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                        if (status != 0)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 6),
+                              decoration: BoxDecoration(
+                                color: status == 1 ? Colors.green.withOpacity(0.9) : Colors.red.withOpacity(0.9),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                status == 1 ? 'ممتاز!' : 'حاول مجدداً',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Cairo',
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
               children: [
-                // خلفية الحرف الموجه الإرشادي المستمَد من tracingAsset في ملف البيانات
-                Center(
-                  child: Opacity(
-                    opacity: opacity,
-                    child: SizedBox(
-                      height: targetHeight,
-                      child: Image.asset(
-                        widget.letterData['tracingAsset'] ?? '',
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return CustomPaint(
-                            size: Size(targetHeight * 0.4, targetHeight),
-                            painter: AlifGuideFallbackPainter(strokeWidth: 26),
-                          );
-                        },
-                      ),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: isCheckingBox ? null : () => _checkSpecificBox(levelIdx, boxIndex),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: themeColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      minimumSize: const Size(0, 32),
+                    ),
+                    child: Text(
+                      isCheckingBox ? '...' : 'تحقق',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
                     ),
                   ),
                 ),
-                // لوحة الرسم والتتبع مع دعم السحب المستمر
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onPanStart: _isChecking
-                      ? null
-                      : (details) {
-                          setState(() {
-                            _boxPoints[boxIndex] ??= [];
-                            _boxPoints[boxIndex]!.add(details.localPosition);
-                          });
-                        },
-                  onPanUpdate: _isChecking
-                      ? null
-                      : (details) {
-                          setState(() {
-                            _boxPoints[boxIndex] ??= [];
-                            _boxPoints[boxIndex]!.add(details.localPosition);
-                          });
-                        },
-                  onPanEnd: _isChecking
-                      ? null
-                      : (details) {
-                          setState(() {
-                            _boxPoints[boxIndex] ??= [];
-                            _boxPoints[boxIndex]!.add(null);
-                          });
-                        },
-                  child: CustomPaint(
-                    painter: TracingPainter(
-                      points: _boxPoints[boxIndex] ?? [],
-                      strokeColor: const Color(0xFFD84315),
-                      strokeWidth: 26.0,
+                const SizedBox(width: 4),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: isCheckingBox ? null : () => _clearBox(levelIdx, boxIndex),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.grey.shade800,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      minimumSize: const Size(0, 32),
                     ),
-                    child: const SizedBox.expand(),
+                    child: const Text(
+                      'مسح',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
+                    ),
                   ),
                 ),
               ],
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildControlBar(Color themeColor) {
+  Widget _buildMainControlBar(Color themeColor) {
     return SizedBox(
-      height: 52,
+      height: 48,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           ElevatedButton.icon(
             onPressed: _currentLevelIndex > 0 ? _goToPreviousLevel : null,
-            icon: const Icon(Icons.arrow_forward, size: 20),
-            label: const Text('السابق', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            icon: const Icon(Icons.arrow_forward, size: 18),
+            label: const Text('المستوى السابق', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blueGrey.shade700,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
-          ElevatedButton.icon(
-            onPressed: _isChecking ? null : _clearCurrentCanvas,
-            icon: const Icon(Icons.refresh, size: 20),
-            label: const Text('مسح', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.grey.shade700,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: _isChecking ? null : _checkProgress,
-            icon: const Icon(Icons.check_circle, size: 20),
-            label: Text(
-              _isChecking ? 'جاري...' : 'تحقق',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: themeColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
+          Text(
+            'المستوى ${_currentLevelIndex + 1} من ${_levels.length}',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87, fontFamily: 'Cairo'),
           ),
           ElevatedButton.icon(
             onPressed: _currentLevelIndex < _levels.length - 1 ? _goToNextLevel : null,
-            icon: const Icon(Icons.arrow_back, size: 20),
-            label: const Text('التالي', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            icon: const Icon(Icons.arrow_back, size: 18),
+            label: const Text('المستوى التالي', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blueGrey.shade700,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey.shade300,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
           ),
         ],
@@ -465,5 +633,5 @@ class AlifGuideFallbackPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant AlifGuideFallbackPainter oldDelegate) => false;
 }
