@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.0.0 
+  video_player: ^2.8.6
   confetti: ^0.7.0
   
 
@@ -27,6 +28,10 @@ flutter:
     - assets/audio/letters_name/
     - assets/audio/sounds/
     - assets/audio/
+    - assets/images/
+    - assets/video/
+    - assets/audio/static/
+    - assets/audio/ahlan_names/
   fonts:
     - family: Cairo
       fonts:

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'presentation/screens/home_screen.dart';
+import 'presentation/screens/welcome_owl_screen.dart'; // 👈 استيراد شاشة البومة الترحيبية
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,8 +17,9 @@ class ArabicLettersGameApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.green,
         useMaterial3: true,
+        fontFamily: 'Cairo', // تثبيت خط كايرو لجميع النصوص
       ),
-      home: const HomeScreen(),
+      home: const OwlWelcomeScreen(), // 👈 جعل شاشة البومة هي نقطة البداية لتطبيقك
     );
   }
 }
