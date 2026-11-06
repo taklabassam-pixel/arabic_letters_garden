@@ -26,7 +26,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
     super.initState();
     _speechPlayer = AudioPlayer();
     
-    _videoController = VideoPlayerController.asset('video/koko_welcome.mp4')
+    _videoController = VideoPlayerController.asset('assets/video/koko_welcome.mp4')
       ..initialize().then((_) {
         if (mounted) {
           setState(() {
