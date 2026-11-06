@@ -5,18 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "arabic_letters_game",
+            "name": "arabic_letters_garden",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "arabic_letters_game (profile mode)",
+            "name": "arabic_letters_garden (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "arabic_letters_game (release mode)",
+            "name": "arabic_letters_garden (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

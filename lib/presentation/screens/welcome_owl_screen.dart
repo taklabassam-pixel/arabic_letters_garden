@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
-import 'package:arabic_letters_game/data/names_database.dart';
+import 'package:arabic_letters_garden/data/names_database.dart';
+import 'package:arabic_letters_garden/presentation/screens/home_screen.dart';
 
 class OwlWelcomeScreen extends StatefulWidget {
   const OwlWelcomeScreen({Key? key}) : super(key: key);
@@ -25,7 +26,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
     super.initState();
     _speechPlayer = AudioPlayer();
     
-    _videoController = VideoPlayerController.asset('assets/video/koko_welcome.mp4')
+    _videoController = VideoPlayerController.asset('video/koko_welcome.mp4')
       ..initialize().then((_) {
         if (mounted) {
           setState(() {
@@ -196,7 +197,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                           children: const [
                             Text('🌙', style: TextStyle(fontSize: 26)),
                             SizedBox(width: 8),
-                            Text('حدوثة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
+                            Text('حَديقةُ الحروفِ النَّاطقة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
                           ],
                         ),
                       ),
@@ -373,14 +374,19 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                           child: const Text('🔄 تغيير الحرف', style: TextStyle(color: Color(0xFFFBBF24))),
                         ),
                       ],
-                      if (_dialogueState == 'WELCOME') ...[
+                       if (_dialogueState == 'WELCOME') ...[
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
                           onPressed: () {
-                            // TODO: الانتقال إلى TracingScreen مع تمرير _childName و _selectedLetter
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const HomeScreen(),
+                              ),
+                            );
                           },
                           icon: const Icon(Icons.park),
-                          label: const Text('الانطلاق إلى حديقة الحروف 🌸', style: TextStyle(fontSize: 18)),
+                          label: const Text('الانطلاق إلى حديقة الحروف 🌸', style: TextStyle(fontSize: 18, fontFamily: 'Cairo')),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFFBBF24),
                             foregroundColor: Colors.black,

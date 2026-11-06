@@ -1,4 +1,4 @@
-package com.arabicgame.arabic_letters_game
+package com.arabicgame.arabic_letters_garden
 
 import io.flutter.embedding.android.FlutterActivity
 

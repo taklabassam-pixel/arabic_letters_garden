@@ -1,4 +1,4 @@
-# arabic_letters_game
+# arabic_letters_garden
 
 A new Flutter project.
 
