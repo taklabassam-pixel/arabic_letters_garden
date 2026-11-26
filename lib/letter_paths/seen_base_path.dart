@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class SeenBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.810, size.height * 0.431)
       ..lineTo(size.width * 0.812, size.height * 0.429)

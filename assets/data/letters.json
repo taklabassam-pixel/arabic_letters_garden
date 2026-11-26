@@ -11,10 +11,10 @@
     "imageAsset3": "images/letters/ananas.webp",
     "haraka": "fatha",
     "svgPath": "svgs/alif_fatha.svg",
-    "tracingAsset": "assets/images/letters/alif_fatha_guide.png",
-    "nameAudio": "audio/letters_name/alif_name.wav",
-    "combinedAudio": "audio/letter_word/alif_fatha_2.wav",
-    "secondAudio": "audio/sounds/lion.wav",
+    "tracingAsset": "assets/images/letters/alif_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/alif_name.mp3",
+    "combinedAudio": "audio/letter_word/alif_fatha_2.mp3",
+    "secondAudio": "audio/sounds/lion.mp3",
     "colorHex": "#FF5722"
   },
   {
@@ -29,9 +29,9 @@
     "imageAsset3": "images/letters/umm.webp",
     "haraka": "damma",
     "svgPath": "svgs/alif_damma.svg",
-    "tracingAsset": "assets/images/letters/alif_damma_guide.png",
-    "nameAudio": "audio/letters_name/alif_name.wav",
-    "combinedAudio": "audio/letter_word/alif_damma_2.wav",
+    "tracingAsset": "assets/images/letters/alif_damma_guide.webp",
+    "nameAudio": "audio/letters_name/alif_name.mp3",
+    "combinedAudio": "audio/letter_word/alif_damma_2.mp3",
     "colorHex": "#FF5722"
   },
   {
@@ -46,9 +46,9 @@
     "imageAsset3": "images/letters/iswara.webp",
     "haraka": "kasra",
     "svgPath": "svgs/alif_kasra.svg",
-    "tracingAsset": "assets/images/letters/alif_kasra_guide.png",
-    "nameAudio": "audio/letters_name/alif_name.wav",
-    "combinedAudio": "audio/letter_word/alif_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/alif_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/alif_name.mp3",
+    "combinedAudio": "audio/letter_word/alif_kasra_2.mp3",
     "colorHex": "#FF5722"
   },
   {
@@ -63,9 +63,9 @@
     "imageAsset3": "images/letters/basal.webp",
     "haraka": "fatha",
     "svgPath": "svgs/baa_fatha.svg",
-   "tracingAsset": "assets//images/letters/baa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/baa_name.wav",
-    "combinedAudio": "audio/letter_word/baa_fatha_2.wav",
+   "tracingAsset": "assets//images/letters/baa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/baa_name.mp3",
+    "combinedAudio": "audio/letter_word/baa_fatha_2.mp3",
     "secondAudio": "audio/sounds/duck.mp3",
     "colorHex": "#3F51B5"
   },
@@ -81,9 +81,9 @@
     "imageAsset3": "images/letters/burj.webp",
     "haraka": "damma",
     "svgPath": "svgs/baa_damma.svg",
-   "tracingAsset": "assets//images/letters/baa_damma_guide.png",
-    "nameAudio": "audio/letters_name/baa_name.wav",
-    "combinedAudio": "audio/letter_word/baa_damma_2.wav",
+   "tracingAsset": "assets//images/letters/baa_damma_guide.webp",
+    "nameAudio": "audio/letters_name/baa_name.mp3",
+    "combinedAudio": "audio/letter_word/baa_damma_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -98,9 +98,9 @@
     "imageAsset3": "images/letters/biir.webp",
     "haraka": "kasra",
     "svgPath": "svgs/baa_kasra.svg",
-    "tracingAsset": "assets/images/letters/baa_kasra_guide.png",
-    "nameAudio": "audio/letters_name/baa_name.wav",
-    "combinedAudio": "audio/letter_word/baa_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/baa_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/baa_name.mp3",
+    "combinedAudio": "audio/letter_word/baa_kasra_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -115,9 +115,9 @@
     "imageAsset3": "images/letters/tall.webp",
     "haraka": "fatha",
     "svgPath": "svgs/taa_fatha.svg",
-    "tracingAsset": "assets/images/letters/taa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/taa_name.wav",
-    "combinedAudio": "audio/letter_word/taa_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/taa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/taa_name.mp3",
+    "combinedAudio": "audio/letter_word/taa_fatha_2.mp3",
     "colorHex": "#009696"
   },
   {
@@ -131,10 +131,10 @@
     "word3": "تُرْمُسٌ",
     "imageAsset3": "images/letters/turmos.webp",
     "svgPath": "svgs/taa_damma.svg",
-    "tracingAsset": "assets/images/letters/taa_damma_guide.png",
+    "tracingAsset": "assets/images/letters/taa_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/taa_name.wav",
-    "combinedAudio": "audio/letter_word/taa_damma_2.wav",
+    "nameAudio": "audio/letters_name/taa_name.mp3",
+    "combinedAudio": "audio/letter_word/taa_damma_2.mp3",
     "colorHex": "#009696"
   },
   {
@@ -149,9 +149,9 @@
     "imageAsset3": "images/letters/tin.webp",
     "haraka": "kasra",
     "svgPath": "svgs/taa_kasra.svg",
-    "tracingAsset": "assets/images/letters/taa_kasra_guide.png",
-    "nameAudio": "audio/letters_name/taa_name.wav",
-    "combinedAudio": "audio/letter_word/taa_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/taa_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/taa_name.mp3",
+    "combinedAudio": "audio/letter_word/taa_kasra_2.mp3",
     "colorHex": "#009696"
   },
   {
@@ -165,11 +165,11 @@
     "word3": "ثَلْجٌ",
     "imageAsset3": "images/letters/thalj.webp",
     "svgPath": "svgs/thaa_fatha.svg",
-    "tracingAsset": "assets/images/letters/thaa_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/thaa_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/thaa_name.wav",
-    "combinedAudio": "audio/letter_word/thaa_fatha_2.wav",
-    "secondAudio": "audio/sounds/fox.wav",
+    "nameAudio": "audio/letters_name/thaa_name.mp3",
+    "combinedAudio": "audio/letter_word/thaa_fatha_2.mp3",
+    "secondAudio": "audio/sounds/fox.mp3",
     "colorHex": "#28965a"
   },
   {
@@ -184,10 +184,10 @@
     "imageAsset3": "images/letters/thuraya.webp",
     "haraka": "damma",
     "svgPath": "svgs/thaa_damma.svg",
-    "tracingAsset": "assets/images/letters/thaa_damma_guide.png",
-    "nameAudio": "audio/letters_name/thaa_name.wav",
-    "combinedAudio": "audio/letter_word/thaa_damma_2.wav",
-    "secondAudio": "audio/sounds/snake.wav",
+    "tracingAsset": "assets/images/letters/thaa_damma_guide.webp",
+    "nameAudio": "audio/letters_name/thaa_name.mp3",
+    "combinedAudio": "audio/letter_word/thaa_damma_2.mp3",
+    "secondAudio": "audio/sounds/snake.mp3",
     "colorHex": "#28965a"
   },
   {
@@ -201,10 +201,10 @@
     "word3": "ثِمَارٌ",
     "imageAsset3": "images/letters/thimar.webp",
     "svgPath": "svgs/thaa_kasra.svg",
-    "tracingAsset": "assets/images/letters/thaa_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/thaa_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/thaa_name.wav",
-    "combinedAudio": "audio/letter_word/thaa_kasra_2.wav",
+    "nameAudio": "audio/letters_name/thaa_name.mp3",
+    "combinedAudio": "audio/letter_word/thaa_kasra_2.mp3",
     "colorHex": "#28965a"
   },
   {
@@ -218,11 +218,11 @@
     "word3": "جَزَرٌ",
     "imageAsset3": "images/letters/jazar.webp",
     "svgPath": "svgs/jeem_fatha.svg",
-    "tracingAsset": "assets/images/letters/jeem_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/jeem_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/jeem_name.wav",
-    "combinedAudio": "audio/letter_word/jeem_fatha_2.wav",
-    "secondAudio": "audio/sounds/camel.wav",
+    "nameAudio": "audio/letters_name/jeem_name.mp3",
+    "combinedAudio": "audio/letter_word/jeem_fatha_2.mp3",
+    "secondAudio": "audio/sounds/camel.mp3",
     "colorHex": "#009688"
   },
   {
@@ -236,11 +236,11 @@
     "word3": "جُمْجُمَةٌ",
     "imageAsset3": "images/letters/jumjuma.webp",
     "svgPath": "svgs/jeem_damma.svg",
-    "tracingAsset": "assets/images/letters/jeem_damma_guide.png",
+    "tracingAsset": "assets/images/letters/jeem_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/jeem_name.wav",
-    "combinedAudio": "audio/letter_word/jeem_damma_2.wav",
-    "secondAudio": "audio/sounds/rat.wav",
+    "nameAudio": "audio/letters_name/jeem_name.mp3",
+    "combinedAudio": "audio/letter_word/jeem_damma_2.mp3",
+    "secondAudio": "audio/sounds/rat.mp3",
     "colorHex": "#009688"
   },
   {
@@ -254,10 +254,10 @@
     "word3": "جِرَابٌ",
     "imageAsset3": "images/letters/jirab.webp",
     "svgPath": "svgs/jeem_kasra.svg",
-    "tracingAsset": "assets/images/letters/jeem_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/jeem_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/jeem_name.wav",
-    "combinedAudio": "audio/letter_word/jeem_kasra_2.wav",
+    "nameAudio": "audio/letters_name/jeem_name.mp3",
+    "combinedAudio": "audio/letter_word/jeem_kasra_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -271,11 +271,11 @@
     "word3": "حَلَزُونٌ",
     "imageAsset3": "images/letters/halazun.webp",
     "svgPath": "svgs/haa_fatha.svg",
-    "tracingAsset": "assets/images/letters/haa_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/haa_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/haa_name.wav",
-    "combinedAudio": "audio/letter_word/haa_fatha_2.wav",
-    "secondAudio": "audio/sounds/pigeons.wav",
+    "nameAudio": "audio/letters_name/haa_name.mp3",
+    "combinedAudio": "audio/letter_word/haa_fatha_2.mp3",
+    "secondAudio": "audio/sounds/pigeons.mp3",
     "colorHex": "#795548"
   },
   {
@@ -289,11 +289,11 @@
     "word3": " حُبُوبٌ",
     "imageAsset3": "images/letters/hubub.webp",
     "svgPath": "svgs/haa_damma.svg",
-    "tracingAsset": "assets/images/letters/haa_damma_guide.png",
+    "tracingAsset": "assets/images/letters/haa_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/haa_name.wav",
-    "combinedAudio": "audio/letter_word/haa_damma_2.wav",
-    "secondAudio": "audio/sounds/whale.wav",
+    "nameAudio": "audio/letters_name/haa_name.mp3",
+    "combinedAudio": "audio/letter_word/haa_damma_2.mp3",
+    "secondAudio": "audio/sounds/whale.mp3",
     "colorHex": "#795548"
   },
   {
@@ -307,10 +307,10 @@
     "word3": "حِزَامٌ",
     "imageAsset3": "images/letters/hizam.webp",
     "svgPath": "svgs/haa_kasra.svg",
-    "tracingAsset": "assets/images/letters/haa_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/haa_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/haa_name.wav",
-    "combinedAudio": "audio/letter_word/haa_kasra_2.wav",
+    "nameAudio": "audio/letters_name/haa_name.mp3",
+    "combinedAudio": "audio/letter_word/haa_kasra_2.mp3",
     "secondAudio": "audio/sounds/horse.mp3",
     "colorHex": "#795548"
   },
@@ -325,11 +325,11 @@
     "word3": "خَسٌّ",
     "imageAsset3": "images/letters/khass.webp",
     "svgPath": "svgs/khaa_fatha.svg",
-    "tracingAsset": "assets/images/letters/khaa_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/khaa_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/khaa_name.wav",
-    "combinedAudio": "audio/letter_word/khaa_fatha_2.wav",
-    "secondAudio": "audio/sounds/sheep.wav",
+    "nameAudio": "audio/letters_name/khaa_name.mp3",
+    "combinedAudio": "audio/letter_word/khaa_fatha_2.mp3",
+    "secondAudio": "audio/sounds/sheep.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -343,10 +343,10 @@
     "word3": "خُوذَةٌ",
     "imageAsset3": "images/letters/khuwdha.webp",
     "svgPath": "svgs/khaa_damma.svg",
-    "tracingAsset": "assets/images/letters/khaa_damma_guide.png",
+    "tracingAsset": "assets/images/letters/khaa_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/khaa_name.wav",
-    "combinedAudio": "audio/letter_word/khaa_damma_2.wav",
+    "nameAudio": "audio/letters_name/khaa_name.mp3",
+    "combinedAudio": "audio/letter_word/khaa_damma_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -360,10 +360,10 @@
     "word3": "خِرَافٌ",
     "imageAsset3": "images/letters/khiraf.webp",
     "svgPath": "svgs/khaa_kasra.svg",
-    "tracingAsset": "assets/images/letters/khaa_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/khaa_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/khaa_name.wav",
-    "combinedAudio": "audio/letter_word/khaa_kasra_2.wav",
+    "nameAudio": "audio/letters_name/khaa_name.mp3",
+    "combinedAudio": "audio/letter_word/khaa_kasra_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -378,9 +378,9 @@
     "imageAsset3": "images/letters/dalw.webp",
     "haraka": "fatha",
     "svgPath": "svgs/dal_fatha.svg",
-    "tracingAsset": "assets/images/letters/dal_fatha_guide.png",
-    "nameAudio": "audio/letters_name/dal_name.wav",
-    "combinedAudio": "audio/letter_word/dal_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/dal_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/dal_name.mp3",
+    "combinedAudio": "audio/letter_word/dal_fatha_2.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -395,10 +395,10 @@
     "imageAsset3": "images/letters/dulab.webp",
     "haraka": "damma",
     "svgPath": "svgs/dal_damma.svg",
-    "tracingAsset": "assets/images/letters/dal_damma_guide.png",
-    "nameAudio": "audio/letters_name/dal_name.wav",
-    "combinedAudio": "audio/letter_word/dal_damma_2.wav",
-    "secondAudio": "audio/sounds/dolphin.wav",
+    "tracingAsset": "assets/images/letters/dal_damma_guide.webp",
+    "nameAudio": "audio/letters_name/dal_name.mp3",
+    "combinedAudio": "audio/letter_word/dal_damma_2.mp3",
+    "secondAudio": "audio/sounds/dolphin.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -413,10 +413,10 @@
     "imageAsset3": "images/letters/dimagh.webp",
     "haraka": "kasra",
     "svgPath": "svgs/dal_kasra.svg",
-    "tracingAsset": "assets/images/letters/dal_kasra_guide.png",
-    "nameAudio": "audio/letters_name/dal_name.wav",
-    "combinedAudio": "audio/letter_word/dal_kasra_2.wav",
-    "secondAudio": "audio/sounds/cock.wav",
+    "tracingAsset": "assets/images/letters/dal_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/dal_name.mp3",
+    "combinedAudio": "audio/letter_word/dal_kasra_2.mp3",
+    "secondAudio": "audio/sounds/cock.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -431,9 +431,9 @@
     "imageAsset3": "images/letters/dhahab.webp",
     "haraka": "fatha",
     "svgPath": "svgs/dhal_fatha.svg",
-    "tracingAsset": "assets/images/letters/dhal_fatha_guide.png",
-    "nameAudio": "audio/letters_name/dhal_name.wav",
-    "combinedAudio": "audio/letter_word/dhal_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/dhal_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/dhal_name.mp3",
+    "combinedAudio": "audio/letter_word/dhal_fatha_2.mp3",
     "colorHex": "#795548"
   },
   {
@@ -448,9 +448,9 @@
     "imageAsset3": "images/letters/dhulfikar.webp",
     "haraka": "damma",
     "svgPath": "svgs/dhal_damma.svg",
-    "tracingAsset": "assets/images/letters/dhal_damma_guide.png",
-    "nameAudio": "audio/letters_name/dhal_name.wav",
-    "combinedAudio": "audio/letter_word/dhal_damma_2.wav",
+    "tracingAsset": "assets/images/letters/dhal_damma_guide.webp",
+    "nameAudio": "audio/letters_name/dhal_name.mp3",
+    "combinedAudio": "audio/letter_word/dhal_damma_2.mp3",
     "secondAudio": "audio/sounds/fly-insect.mp3",
     "colorHex": "#795548"
   },
@@ -466,9 +466,9 @@
     "imageAsset3": "images/letters/dhiab.webp",
     "haraka": "kasra",
     "svgPath": "svgs/dhal_kasra.svg",
-    "tracingAsset": "assets/images/letters/dhal_kasra_guide.png",
-    "nameAudio": "audio/letters_name/dhal_name.wav",
-    "combinedAudio": "audio/letter_word/dhal_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/dhal_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/dhal_name.mp3",
+    "combinedAudio": "audio/letter_word/dhal_kasra_2.mp3",
     "secondAudio": "audio/sounds/wolf.mp3",
     "colorHex": "#795548"
   },
@@ -484,9 +484,9 @@
     "imageAsset3": "images/letters/raml.webp",
     "haraka": "fatha",
     "svgPath": "svgs/raa_fatha.svg",
-    "tracingAsset": "assets/images/letters/raa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/raa_name.wav",
-    "combinedAudio": "audio/letter_word/raa_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/raa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/raa_name.mp3",
+    "combinedAudio": "audio/letter_word/raa_fatha_2.mp3",
     "colorHex": "#0AE6E6"
   },
   {
@@ -501,9 +501,9 @@
     "imageAsset3": "images/letters/rusum.webp",
     "haraka": "damma",
     "svgPath": "svgs/raa_damma.svg",
-    "tracingAsset": "assets/images/letters/raa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/raa_name.wav",
-    "combinedAudio": "audio/letter_word/raa_damma_2.wav",
+    "tracingAsset": "assets/images/letters/raa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/raa_name.mp3",
+    "combinedAudio": "audio/letter_word/raa_damma_2.mp3",
     "colorHex": "#0AE6E6"
   },
   {
@@ -518,9 +518,9 @@
     "imageAsset3": "images/letters/rikab.webp",
     "haraka": "kasra",
     "svgPath": "svgs/raa_kasra.svg",
-    "tracingAsset": "assets/images/letters/raa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/raa_name.wav",
-    "combinedAudio": "audio/letter_word/raa_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/raa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/raa_name.mp3",
+    "combinedAudio": "audio/letter_word/raa_kasra_2.mp3",
     "colorHex": "#0AE6E6"
   },
   {
@@ -535,9 +535,9 @@
     "imageAsset3": "images/letters/zaytun.webp",
     "haraka": "fatha",
     "svgPath": "svgs/zay_fatha.svg",
-    "tracingAsset": "assets/images/letters/zay_fatha_guide.png",
-    "nameAudio": "audio/letters_name/zay_name.wav",
-    "combinedAudio": "audio/letter_word/zay_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/zay_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/zay_name.mp3",
+    "combinedAudio": "audio/letter_word/zay_fatha_2.mp3",
     "colorHex": "#4CAF50"
   },
   {
@@ -552,9 +552,9 @@
     "imageAsset3": "images/letters/zuhal.webp",
     "haraka": "damma",
     "svgPath": "svgs/zay_damma.svg",
-    "tracingAsset": "assets/images/letters/zay_damma_guide.png",
-    "nameAudio": "audio/letters_name/zay_name.wav",
-    "combinedAudio": "audio/letter_word/zay_damma_2.wav",
+    "tracingAsset": "assets/images/letters/zay_damma_guide.webp",
+    "nameAudio": "audio/letters_name/zay_name.mp3",
+    "combinedAudio": "audio/letter_word/zay_damma_2.mp3",
     "colorHex": "#4CAF50"
   },
   {
@@ -569,9 +569,9 @@
     "imageAsset3": "images/letters/ziyy.webp",
     "haraka": "kasra",
     "svgPath": "svgs/zay_kasra.svg",
-    "tracingAsset": "assets/images/letters/zay_kasra_guide.png",
-    "nameAudio": "audio/letters_name/zay_name.wav",
-    "combinedAudio": "audio/letter_word/zay_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/zay_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/zay_name.mp3",
+    "combinedAudio": "audio/letter_word/zay_kasra_2.mp3",
     "colorHex": "#4CAF50"
   },
   {
@@ -586,9 +586,9 @@
     "imageAsset3": "images/letters/sahaba.webp",
     "haraka": "fatha",
     "svgPath": "svgs/seen_fatha.svg",
-    "tracingAsset": "assets/images/letters/seen_fatha_guide.png",
-    "nameAudio": "audio/letters_name/seen_name.wav",
-    "combinedAudio": "audio/letter_word/seen_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/seen_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/seen_name.mp3",
+    "combinedAudio": "audio/letter_word/seen_fatha_2.mp3",
     "colorHex": "#00BCD4"
   },
   {
@@ -603,9 +603,9 @@
     "imageAsset3": "images/letters/sullam.webp",
     "haraka": "damma",
     "svgPath": "svgs/seen_damma.svg",
-    "tracingAsset": "assets/images/letters/seen_damma_guide.png",
-    "nameAudio": "audio/letters_name/seen_name.wav",
-    "combinedAudio": "audio/letter_word/seen_damma_2.wav",
+    "tracingAsset": "assets/images/letters/seen_damma_guide.webp",
+    "nameAudio": "audio/letters_name/seen_name.mp3",
+    "combinedAudio": "audio/letter_word/seen_damma_2.mp3",
     "colorHex": "#00BCD4"
   },
   {
@@ -620,9 +620,9 @@
     "imageAsset3": "images/letters/sitar.webp",
     "haraka": "kasra",
     "svgPath": "svgs/seen_kasra.svg",
-    "tracingAsset": "assets/images/letters/seen_kasra_guide.png",
-    "nameAudio": "audio/letters_name/seen_name.wav",
-    "combinedAudio": "audio/letter_word/seen_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/seen_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/seen_name.mp3",
+    "combinedAudio": "audio/letter_word/seen_kasra_2.mp3",
     "secondAudio": "audio/sounds/squirrel.mp3",
     "colorHex": "#00BCD4"
   },
@@ -638,9 +638,9 @@
     "imageAsset3": "images/letters/Shajarah.webp",
     "haraka": "fatha",
     "svgPath": "svgs/sheen_fatha.svg",
-    "tracingAsset": "assets/images/letters/sheen_fatha_guide.png",
-    "nameAudio": "audio/letters_name/sheen_name.wav",
-    "combinedAudio": "audio/letter_word/sheen_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/sheen_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/sheen_name.mp3",
+    "combinedAudio": "audio/letter_word/sheen_fatha_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -655,9 +655,9 @@
     "imageAsset3": "images/letters/Shurufah.webp",
     "haraka": "damma",
     "svgPath": "svgs/sheen_damma.svg",
-    "tracingAsset": "assets/images/letters/sheen_damma_guide.png",
-    "nameAudio": "audio/letters_name/sheen_name.wav",
-    "combinedAudio": "audio/letter_word/sheen_damma_2.wav",
+    "tracingAsset": "assets/images/letters/sheen_damma_guide.webp",
+    "nameAudio": "audio/letters_name/sheen_name.mp3",
+    "combinedAudio": "audio/letter_word/sheen_damma_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -672,9 +672,9 @@
     "imageAsset3": "images/letters/shi'ar.webp",
     "haraka": "kasra",
     "svgPath": "svgs/sheen_kasra.svg",
-    "tracingAsset": "assets/images/letters/sheen_kasra_guide.png",
-    "nameAudio": "audio/letters_name/sheen_name.wav",
-    "combinedAudio": "audio/letter_word/sheen_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/sheen_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/sheen_name.mp3",
+    "combinedAudio": "audio/letter_word/sheen_kasra_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -689,9 +689,9 @@
     "imageAsset3": "images/letters/sandal.webp",
     "haraka": "fatha",
     "svgPath": "svgs/sad_fatha.svg",
-    "tracingAsset": "assets/images/letters/sad_fatha_guide.png",
-    "nameAudio": "audio/letters_name/sad_name.wav",
-    "combinedAudio": "audio/letter_word/sad_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/sad_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/sad_name.mp3",
+    "combinedAudio": "audio/letter_word/sad_fatha_2.mp3",
     "secondAudio": "audio/sounds/hawk.mp3",
     "colorHex": "#8BC34A"
   },
@@ -707,9 +707,9 @@
     "imageAsset3": "images/letters/sunduq.webp",
     "haraka": "damma",
     "svgPath": "svgs/sad_damma.svg",
-    "tracingAsset": "assets/images/letters/sad_damma_guide.png",
-    "nameAudio": "audio/letters_name/sad_name.wav",
-    "combinedAudio": "audio/letter_word/sad_damma_2.wav",
+    "tracingAsset": "assets/images/letters/sad_damma_guide.webp",
+    "nameAudio": "audio/letters_name/sad_name.mp3",
+    "combinedAudio": "audio/letter_word/sad_damma_2.mp3",
     "colorHex": "#8BC34A"
   },
   {
@@ -724,10 +724,10 @@
     "imageAsset3": "images/letters/sifr.webp",
     "haraka": "kasra",
     "svgPath": "svgs/sad_kasra.svg",
-    "tracingAsset": "assets/images/letters/sad_kasra_guide.png",
-    "nameAudio": "audio/letters_name/sad_name.wav",
-    "combinedAudio": "audio/letter_word/sad_kasra_2.wav",
-    "secondAudio": "audio/sounds/chicks.wav",
+    "tracingAsset": "assets/images/letters/sad_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/sad_name.mp3",
+    "combinedAudio": "audio/letter_word/sad_kasra_2.mp3",
+    "secondAudio": "audio/sounds/chicks.mp3",
     "colorHex": "#8BC34A"
   },
   {
@@ -742,10 +742,10 @@
     "imageAsset3": "images/letters/damma.webp",
     "haraka": "fatha",
     "svgPath": "svgs/dad_fatha.svg",
-    "tracingAsset": "assets/images/letters/dad_fatha_guide.png",
-    "nameAudio": "audio/letters_name/dad_name.wav",
-    "combinedAudio": "audio/letter_word/dad_fatha_2.wav",
-    "secondAudio": "audio/sounds/hyena.wav",
+    "tracingAsset": "assets/images/letters/dad_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/dad_name.mp3",
+    "combinedAudio": "audio/letter_word/dad_fatha_2.mp3",
+    "secondAudio": "audio/sounds/hyena.mp3",
     "colorHex": "#CDDC39"
   },
   {
@@ -760,9 +760,9 @@
     "imageAsset3": "images/letters/dulu'.webp",
     "haraka": "damma",
     "svgPath": "svgs/dad_damma.svg",
-    "tracingAsset": "assets/images/letters/dad_damma_guide.png",
-    "nameAudio": "audio/letters_name/dad_name.wav",
-    "combinedAudio": "audio/letter_word/dad_damma_2.wav",
+    "tracingAsset": "assets/images/letters/dad_damma_guide.webp",
+    "nameAudio": "audio/letters_name/dad_name.mp3",
+    "combinedAudio": "audio/letter_word/dad_damma_2.mp3",
     "colorHex": "#CDDC39"
   },
   {
@@ -777,10 +777,10 @@
     "imageAsset3": "images/letters/dibaa'.webp",
     "haraka": "kasra",
     "svgPath": "svgs/dad_kasra.svg",
-    "tracingAsset": "assets/images/letters/dad_kasra_guide.png",
-    "nameAudio": "audio/letters_name/dad_name.wav",
-    "combinedAudio": "audio/letter_word/dad_kasra_2.wav",
-    "secondAudio": "audio/sounds/frogs.wav",
+    "tracingAsset": "assets/images/letters/dad_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/dad_name.mp3",
+    "combinedAudio": "audio/letter_word/dad_kasra_2.mp3",
+    "secondAudio": "audio/sounds/frogs.mp3",
     "colorHex": "#CDDC39"
   },
   {
@@ -795,9 +795,9 @@
     "imageAsset3": "images/letters/tamatem.webp",
     "haraka": "fatha",
     "svgPath": "svgs/ttaa_fatha.svg",
-    "tracingAsset": "assets/images/letters/ttaa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/ttaa_name.wav",
-    "combinedAudio": "audio/letter_word/ttaa_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/ttaa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/ttaa_name.mp3",
+    "combinedAudio": "audio/letter_word/ttaa_fatha_2.mp3",
     "secondAudio": "audio/sounds/peacock.mp3",
     "colorHex": "#EB7A10"
   },
@@ -813,9 +813,9 @@
     "imageAsset3": "images/letters/tu'm.webp",
     "haraka": "damma",
     "svgPath": "svgs/ttaa_damma.svg",
-    "tracingAsset": "assets/images/letters/ttaa_damma_guide.png",
-    "nameAudio": "audio/letters_name/ttaa_name.wav",
-    "combinedAudio": "audio/letter_word/ttaa_damma_2.wav",
+    "tracingAsset": "assets/images/letters/ttaa_damma_guide.webp",
+    "nameAudio": "audio/letters_name/ttaa_name.mp3",
+    "combinedAudio": "audio/letter_word/ttaa_damma_2.mp3",
     "secondAudio": "audio/sounds/birds.mp3",
     "colorHex": "#EB7A10"
   },
@@ -831,10 +831,10 @@
     "imageAsset3": "images/letters/tin.webp",
     "haraka": "kasra",
     "svgPath": "svgs/ttaa_kasra.svg",
-    "tracingAsset": "assets/images/letters/ttaa_kasra_guide.png",
-    "nameAudio": "audio/letters_name/ttaa_name.wav",
-    "combinedAudio": "audio/letter_word/ttaa_kasra_2.wav",
-    "secondAudio":"audio/sounds/child-laughing.wav",
+    "tracingAsset": "assets/images/letters/ttaa_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/ttaa_name.mp3",
+    "combinedAudio": "audio/letter_word/ttaa_kasra_2.mp3",
+    "secondAudio":"audio/sounds/child-laughing.mp3",
     "colorHex": "#EB7A10"
   },
   {
@@ -849,9 +849,9 @@
     "imageAsset3": "images/letters/zhahr.webp",
     "haraka": "fatha",
     "svgPath": "svgs/zha_fatha.svg",
-    "tracingAsset": "assets/images/letters/zha_fatha_guide.png",
-    "nameAudio": "audio/letters_name/zha_name.wav",
-    "combinedAudio": "audio/letter_word/zha_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/zha_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/zha_name.mp3",
+    "combinedAudio": "audio/letter_word/zha_fatha_2.mp3",
     "colorHex": "#795548"
   },
   {
@@ -866,9 +866,9 @@
     "imageAsset3": "images/letters/zhulma.webp",
     "haraka": "damma",
     "svgPath": "svgs/zha_damma.svg",
-    "tracingAsset": "assets/images/letters/zha_damma_guide.png",
-    "nameAudio": "audio/letters_name/zha_name.wav",
-    "combinedAudio": "audio/letter_word/zha_damma_2.wav",
+    "tracingAsset": "assets/images/letters/zha_damma_guide.webp",
+    "nameAudio": "audio/letters_name/zha_name.mp3",
+    "combinedAudio": "audio/letter_word/zha_damma_2.mp3",
     "colorHex": "#795548"
   },
   {
@@ -883,9 +883,9 @@
     "imageAsset3": "images/letters/zhilal.webp",
     "haraka": "kasra",
     "svgPath": "svgs/zha_kasra.svg",
-    "tracingAsset": "assets/images/letters/zha_kasra_guide.png",
-    "nameAudio": "audio/letters_name/zha_name.wav",
-    "combinedAudio": "audio/letter_word/zha_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/zha_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/zha_name.mp3",
+    "combinedAudio": "audio/letter_word/zha_kasra_2.mp3",
     "colorHex": "#795548"
   },
   {
@@ -900,9 +900,9 @@
     "imageAsset3": "images/letters/ain.webp",
     "haraka": "fatha",
     "svgPath": "svgs/ain_fatha.svg",
-    "tracingAsset": "assets/images/letters/ain_fatha_guide.png",
-    "nameAudio": "audio/letters_name/ain_name.wav",
-    "combinedAudio": "audio/letter_word/ain_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/ain_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/ain_name.mp3",
+    "combinedAudio": "audio/letter_word/ain_fatha_2.mp3",
     "colorHex": "#9E9E9E"
   },
   {
@@ -917,10 +917,10 @@
     "imageAsset3": "images/letters/ushsh.webp",
     "haraka": "damma",
     "svgPath": "svgs/ain_damma.svg",
-    "tracingAsset": "assets/images/letters/ain_damma_guide.png",
-    "nameAudio": "audio/letters_name/ain_name.wav",
-    "combinedAudio": "audio/letter_word/ain_damma_2.wav",
-    "secondAudio": "audio/sounds/bird.wav",
+    "tracingAsset": "assets/images/letters/ain_damma_guide.webp",
+    "nameAudio": "audio/letters_name/ain_name.mp3",
+    "combinedAudio": "audio/letter_word/ain_damma_2.mp3",
+    "secondAudio": "audio/sounds/bird.mp3",
     "colorHex": "#9E9E9E"
   },
   {
@@ -935,10 +935,10 @@
     "imageAsset3": "images/letters/inab.webp",
     "haraka": "kasra",
     "svgPath": "svgs/ain_kasra.svg",
-    "tracingAsset": "assets/images/letters/ain_kasra_guide.png",
-    "nameAudio": "audio/letters_name/ain_name.wav",
-    "combinedAudio": "audio/letter_word/ain_kasra_2.wav",
-    "secondAudio": "audio/sounds/cow-moo.wav",
+    "tracingAsset": "assets/images/letters/ain_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/ain_name.mp3",
+    "combinedAudio": "audio/letter_word/ain_kasra_2.mp3",
+    "secondAudio": "audio/sounds/cow-moo.mp3",
     "colorHex": "#9E9E9E"
   },
   {
@@ -953,9 +953,9 @@
     "imageAsset3": "images/letters/ghaba.webp",
     "haraka": "fatha",
     "svgPath": "svgs/ghain_fatha.svg",
-    "tracingAsset": "assets/images/letters/ghain_fatha_guide.png",
-    "nameAudio": "audio/letters_name/ghain_name.wav",
-    "combinedAudio": "audio/letter_word/ghain_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/ghain_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/ghain_name.mp3",
+    "combinedAudio": "audio/letter_word/ghain_fatha_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -969,11 +969,11 @@
     "word3": "غُرْبَالٌ",
     "imageAsset3": "images/letters/ghurbal.webp",
     "svgPath": "svgs/ghain_damma.svg",
-    "tracingAsset": "assets/images/letters/ghain_damma_guide.png",
+    "tracingAsset": "assets/images/letters/ghain_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/ghain_name.wav",
-    "combinedAudio": "audio/letter_word/ghain_damma_2.wav",
-    "secondAudio": "audio/sounds/crow.wav",
+    "nameAudio": "audio/letters_name/ghain_name.mp3",
+    "combinedAudio": "audio/letter_word/ghain_damma_2.mp3",
+    "secondAudio": "audio/sounds/crow.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -988,9 +988,9 @@
     "imageAsset3": "images/letters/ghilaf.webp",
     "haraka": "kasra",
     "svgPath": "svgs/ghain_kasra.svg",
-    "tracingAsset": "assets/images/letters/ghain_kasra_guide.png",
-    "nameAudio": "audio/letters_name/ghain_name.wav",
-    "combinedAudio": "audio/letter_word/ghain_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/ghain_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/ghain_name.mp3",
+    "combinedAudio": "audio/letter_word/ghain_kasra_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -1005,9 +1005,9 @@
     "imageAsset3": "images/letters/fahd.webp",
     "haraka": "fatha",
     "svgPath": "svgs/faa_fatha.svg",
-    "tracingAsset": "assets/images/letters/faa_fatha_guide.png",
-    "nameAudio": "audio/letters_name/faa_name.wav",
-    "combinedAudio": "audio/letter_word/faa_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/faa_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/faa_name.mp3",
+    "combinedAudio": "audio/letter_word/faa_fatha_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1022,9 +1022,9 @@
     "imageAsset3": "images/letters/fustan.webp",
     "haraka": "damma",
     "svgPath": "svgs/faa_damma.svg",
-    "tracingAsset": "assets/images/letters/faa_damma_guide.png",
-    "nameAudio": "audio/letters_name/faa_name.wav",
-    "combinedAudio": "audio/letter_word/faa_damma_2.wav",
+    "tracingAsset": "assets/images/letters/faa_damma_guide.webp",
+    "nameAudio": "audio/letters_name/faa_name.mp3",
+    "combinedAudio": "audio/letter_word/faa_damma_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1039,10 +1039,10 @@
     "imageAsset3": "images/letters/firjar.webp",
     "haraka": "kasra",
     "svgPath": "svgs/faa_kasra.svg",
-    "tracingAsset": "assets/images/letters/faa_kasra_guide.png",
-    "nameAudio": "audio/letters_name/faa_name.wav",
-    "combinedAudio": "audio/letter_word/faa_kasra_2.wav",
-    "secondAudio": "audio/sounds/elephant.wav",
+    "tracingAsset": "assets/images/letters/faa_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/faa_name.mp3",
+    "combinedAudio": "audio/letter_word/faa_kasra_2.mp3",
+    "secondAudio": "audio/sounds/elephant.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1057,9 +1057,9 @@
     "imageAsset3": "images/letters/qalam.webp",
     "haraka": "fatha",
     "svgPath": "svgs/qaf_fatha.svg",
-    "tracingAsset": "assets/images/letters/qaf_fatha_guide.png",
-    "nameAudio": "audio/letters_name/qaf_name.wav",
-    "combinedAudio": "audio/letter_word/qaf_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/qaf_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/qaf_name.mp3",
+    "combinedAudio": "audio/letter_word/qaf_fatha_2.mp3",
     "colorHex": "#E88F79"
   },
   {
@@ -1074,9 +1074,9 @@
     "imageAsset3": "images/letters/qonfoz.webp",
     "haraka": "damma",
     "svgPath": "svgs/qaf_damma.svg",
-    "tracingAsset": "assets/images/letters/qaf_damma_guide.png",
-    "nameAudio": "audio/letters_name/qaf_name.wav",
-    "combinedAudio": "audio/letter_word/qaf_damma_2.wav",
+    "tracingAsset": "assets/images/letters/qaf_damma_guide.webp",
+    "nameAudio": "audio/letters_name/qaf_name.mp3",
+    "combinedAudio": "audio/letter_word/qaf_damma_2.mp3",
     "colorHex": "#E88F79"
   },
   {
@@ -1091,10 +1091,10 @@
     "imageAsset3": "images/letters/qitar.webp",
     "haraka": "kasra",
     "svgPath": "svgs/qaf_kasra.svg",
-    "tracingAsset": "assets/images/letters/qaf_kasra_guide.png",
-    "nameAudio": "audio/letters_name/qaf_name.wav",
-    "combinedAudio": "audio/letter_word/qaf_kasra_2.wav",
-    "secondAudio": "audio/sounds/monkey.wav",
+    "tracingAsset": "assets/images/letters/qaf_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/qaf_name.mp3",
+    "combinedAudio": "audio/letter_word/qaf_kasra_2.mp3",
+    "secondAudio": "audio/sounds/monkey.mp3",
     "colorHex": "#E88F79"
   },
   {
@@ -1109,9 +1109,9 @@
     "imageAsset3": "images/letters/ka's.webp",
     "haraka": "fatha",
     "svgPath": "svgs/kaf_fatha.svg",
-    "tracingAsset": "assets/images/letters/kaf_fatha_guide.png",
-    "nameAudio": "audio/letters_name/kaf_name.wav",
-    "combinedAudio": "audio/letter_word/kaf_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/kaf_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/kaf_name.mp3",
+    "combinedAudio": "audio/letter_word/kaf_fatha_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -1126,9 +1126,9 @@
     "imageAsset3": "images/letters/kutub.webp",
     "haraka": "damma",
     "svgPath": "svgs/kaf_damma.svg",
-    "tracingAsset": "assets/images/letters/kaf_damma_guide.png",
-    "nameAudio": "audio/letters_name/kaf_name.wav",
-    "combinedAudio": "audio/letter_word/kaf_damma_2.wav",
+    "tracingAsset": "assets/images/letters/kaf_damma_guide.webp",
+    "nameAudio": "audio/letters_name/kaf_name.mp3",
+    "combinedAudio": "audio/letter_word/kaf_damma_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -1142,10 +1142,10 @@
     "word3": "كِيسٌ",
     "imageAsset3": "images/letters/kees.webp",
     "svgPath": "svgs/kaf_kasra.svg",
-    "tracingAsset": "assets/images/letters/kaf_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/kaf_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/kaf_name.wav",
-    "combinedAudio": "audio/letter_word/kaf_kasra_2.wav",
+    "nameAudio": "audio/letters_name/kaf_name.mp3",
+    "combinedAudio": "audio/letter_word/kaf_kasra_2.mp3",
     "colorHex": "#3F51B5"
   },
   {
@@ -1160,9 +1160,9 @@
     "imageAsset3": "images/letters/lawha.webp",
     "haraka": "fatha",
     "svgPath": "svgs/lam_fatha.svg",
-    "tracingAsset": "assets/images/letters/lam_fatha_guide.png",
-    "nameAudio": "audio/letters_name/lam_name.wav",
-    "combinedAudio": "audio/letter_word/lam_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/lam_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/lam_name.mp3",
+    "combinedAudio": "audio/letter_word/lam_fatha_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1176,10 +1176,10 @@
     "word3": "لُوُلوُ",
     "imageAsset3": "images/letters/lulu.webp",
     "svgPath": "svgs/lam_damma.svg",
-    "tracingAsset": "assets/images/letters/lam_damma_guide.png",
+    "tracingAsset": "assets/images/letters/lam_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/lam_name.wav",
-    "combinedAudio": "audio/letter_word/lam_damma_2.wav",
+    "nameAudio": "audio/letters_name/lam_name.mp3",
+    "combinedAudio": "audio/letter_word/lam_damma_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1193,10 +1193,10 @@
     "word3": "لِبَاسٌ",
     "imageAsset3": "images/letters/libas.webp",
     "svgPath": "svgs/lam_kasra.svg",
-    "tracingAsset": "assets/images/letters/lam_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/lam_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/lam_name.wav",
-    "combinedAudio": "audio/letter_word/lam_kasra_2.wav",
+    "nameAudio": "audio/letters_name/lam_name.mp3",
+    "combinedAudio": "audio/letter_word/lam_kasra_2.mp3",
     "colorHex": "#009688"
   },
   {
@@ -1210,10 +1210,10 @@
     "word3": "مَكْتَبَةٌ",
     "imageAsset3": "images/letters/maktaba.webp",
     "svgPath": "svgs/meem_fatha.svg",
-    "tracingAsset": "assets/images/letters/meem_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/meem_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/meem_name.wav",
-    "combinedAudio": "audio/letter_word/meem_fatha_2.wav",
+    "nameAudio": "audio/letters_name/meem_name.mp3",
+    "combinedAudio": "audio/letter_word/meem_fatha_2.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -1227,10 +1227,10 @@
     "word3": "مُثَلَّثٌ",
     "imageAsset3": "images/letters/muthlath.webp",
     "svgPath": "svgs/meem_damma.svg",
-    "tracingAsset": "assets/images/letters/meem_damma_guide.png",
+    "tracingAsset": "assets/images/letters/meem_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/meem_name.wav",
-    "combinedAudio": "audio/letter_word/meem_damma_2.wav",
+    "nameAudio": "audio/letters_name/meem_name.mp3",
+    "combinedAudio": "audio/letter_word/meem_damma_2.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -1245,9 +1245,9 @@
     "imageAsset3": "images/letters/mizalla.webp",
     "haraka": "kasra",
     "svgPath": "svgs/meem_kasra.svg",
-    "tracingAsset": "assets/images/letters/meem_kasra_guide.png",
-    "nameAudio": "audio/letters_name/meem_name.wav",
-    "combinedAudio": "audio/letter_word/meem_kasra_2.wav",
+    "tracingAsset": "assets/images/letters/meem_kasra_guide.webp",
+    "nameAudio": "audio/letters_name/meem_name.mp3",
+    "combinedAudio": "audio/letter_word/meem_kasra_2.mp3",
     "colorHex": "#FF9800"
   },
   {
@@ -1261,10 +1261,10 @@
     "word3": "نَهْرٌ",
     "imageAsset3": "images/letters/nahr.webp",
     "svgPath": "svgs/noon_fatha.svg",
-    "tracingAsset": "assets/images/letters/noon_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/noon_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/noon_name.wav",
-    "combinedAudio": "audio/letter_word/noon_fatha_2.wav",
+    "nameAudio": "audio/letters_name/noon_name.mp3",
+    "combinedAudio": "audio/letter_word/noon_fatha_2.mp3",
     "secondAudio": "audio/sounds/tiger.mp3",
     "colorHex": "#4CAF50"
   },
@@ -1280,9 +1280,9 @@
     "imageAsset3": "images/letters/nuqta.webp",
     "haraka": "damma",
     "svgPath": "svgs/noon_damma.svg",
-    "tracingAsset": "assets/images/letters/noon_damma_guide.png",
-    "nameAudio": "audio/letters_name/noon_name.wav",
-    "combinedAudio": "audio/letter_word/noon_damma_2.wav",
+    "tracingAsset": "assets/images/letters/noon_damma_guide.webp",
+    "nameAudio": "audio/letters_name/noon_name.mp3",
+    "combinedAudio": "audio/letter_word/noon_damma_2.mp3",
     "colorHex": "#4CAF50"
   },
   {
@@ -1296,10 +1296,10 @@
     "word3": "نِقابٌ",
     "imageAsset3": "images/letters/nijma.webp",
     "svgPath": "svgs/noon_kasra.svg",
-    "tracingAsset": "assets/images/letters/noon_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/noon_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/noon_name.wav",
-    "combinedAudio": "audio/letter_word/noon_kasra_2.wav",
+    "nameAudio": "audio/letters_name/noon_name.mp3",
+    "combinedAudio": "audio/letter_word/noon_kasra_2.mp3",
     "colorHex": "#4CAF50"
   },
   {
@@ -1314,9 +1314,9 @@
     "imageAsset3": "images/letters/hadaba.webp",
     "haraka": "fatha",
     "svgPath": "svgs/ha_fatha.svg",
-    "tracingAsset": "assets/images/letters/ha_fatha_guide.png",
-    "nameAudio": "audio/letters_name/ha_name.wav",
-    "combinedAudio": "audio/letter_word/ha_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/ha_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/ha_name.mp3",
+    "combinedAudio": "audio/letter_word/ha_fatha_2.mp3",
     "colorHex": "#AB794B"
   },
   {
@@ -1331,9 +1331,9 @@
     "imageAsset3": "images/letters/hulam.webp",
     "haraka": "damma",
     "svgPath": "svgs/ha_damma.svg",
-    "tracingAsset": "assets/images/letters/ha_damma_guide.png",
-    "nameAudio": "audio/letters_name/ha_name.wav",
-    "combinedAudio": "audio/letter_word/ha_damma_2.wav",
+    "tracingAsset": "assets/images/letters/ha_damma_guide.webp",
+    "nameAudio": "audio/letters_name/ha_name.mp3",
+    "combinedAudio": "audio/letter_word/ha_damma_2.mp3",
     "colorHex": "#AB794B"
   },
   {
@@ -1347,11 +1347,11 @@
     "word3": "هِلالٌ",
     "imageAsset3": "images/letters/hilal.webp",
     "svgPath": "svgs/ha_kasra.svg",
-    "tracingAsset": "assets/images/letters/ha_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/ha_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/ha_name.wav",
-    "combinedAudio": "audio/letter_word/ha_kasra_2.wav",
-    "secondAudio": "audio/sounds/meow.wav",
+    "nameAudio": "audio/letters_name/ha_name.mp3",
+    "combinedAudio": "audio/letter_word/ha_kasra_2.mp3",
+    "secondAudio": "audio/sounds/meow.mp3",
     "colorHex": "#AB794B"
   },
   {
@@ -1366,26 +1366,26 @@
     "imageAsset3": "images/letters/washm.webp",
     "haraka": "fatha",
     "svgPath": "svgs/waw_fatha.svg",
-    "tracingAsset": "assets/images/letters/waw_fatha_guide.png",
-    "nameAudio": "audio/letters_name/waw_name.wav",
-    "combinedAudio": "audio/letter_word/waw_fatha_2.wav",
+    "tracingAsset": "assets/images/letters/waw_fatha_guide.webp",
+    "nameAudio": "audio/letters_name/waw_name.mp3",
+    "combinedAudio": "audio/letter_word/waw_fatha_2.mp3",
     "colorHex": "#607D8B"
   },
   {
     "id": "waw_damma",
     "letter": "وُ",
     "letterName": "وَاوٌ",
-    "word": "وُقُودٌ",
-    "imageAsset": "images/letters/wuqud.webp",
+    "word": "وُرُودٌ",
+    "imageAsset": "images/letters/wurud.webp",
     "word2": "وُحُوُلٌ",
     "imageAsset2": "images/letters/wuhul.webp",
     "word3": "وُصُولٌ",
     "imageAsset3": "images/letters/wusul.webp",
     "svgPath": "svgs/waw_damma.svg",
-    "tracingAsset": "assets/images/letters/waw_damma_guide.png",
+    "tracingAsset": "assets/images/letters/waw_damma_guide.webp",
     "haraka": "damma",
-    "nameAudio": "audio/letters_name/waw_name.wav",
-    "combinedAudio": "audio/letter_word/waw_damma_2.wav",
+    "nameAudio": "audio/letters_name/waw_name.mp3",
+    "combinedAudio": "audio/letter_word/waw_damma_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -1399,10 +1399,10 @@
     "word3": "وِسَامٌ",
     "imageAsset3": "images/letters/wisam.webp",
     "svgPath": "svgs/waw_kasra.svg",
-    "tracingAsset": "assets/images/letters/waw_kasra_guide.png",
+    "tracingAsset": "assets/images/letters/waw_kasra_guide.webp",
     "haraka": "kasra",
-    "nameAudio": "audio/letters_name/waw_name.wav",
-    "combinedAudio": "audio/letter_word/waw_kasra_2.wav",
+    "nameAudio": "audio/letters_name/waw_name.mp3",
+    "combinedAudio": "audio/letter_word/waw_kasra_2.mp3",
     "colorHex": "#607D8B"
   },
   {
@@ -1416,11 +1416,11 @@
     "word3": "يَخْتٌ",
     "imageAsset3": "images/letters/yakht.webp",
     "svgPath": "svgs/yaa_fatha.svg",
-    "tracingAsset": "assets/images/letters/yaa_fatha_guide.png",
+    "tracingAsset": "assets/images/letters/yaa_fatha_guide.webp",
     "haraka": "fatha",
-    "nameAudio": "audio/letters_name/yaa_name.wav",
-    "combinedAudio": "audio/letter_word/yaa_fatha_2.wav",
-    "secondAudio": "audio/sounds/dove.wav",
+    "nameAudio": "audio/letters_name/yaa_name.mp3",
+    "combinedAudio": "audio/letter_word/yaa_fatha_2.mp3",
+    "secondAudio": "audio/sounds/dove.mp3",
     "colorHex": "#E68932"
   },
   {
@@ -1435,9 +1435,9 @@
     "imageAsset3": "images/letters/yuzakir.webp",
     "haraka": "damma",
     "svgPath": "svgs/yaa_damma.svg",
-    "tracingAsset": "assets/images/letters/yaa_damma_guide.png",
-    "nameAudio": "audio/letters_name/yaa_name.wav",
-    "combinedAudio": "audio/letter_word/yaa_damma_2.wav",
+    "tracingAsset": "assets/images/letters/yaa_damma_guide.webp",
+    "nameAudio": "audio/letters_name/yaa_name.mp3",
+    "combinedAudio": "audio/letter_word/yaa_damma_2.mp3",
     "colorHex": "#E68932"
   }
   ]

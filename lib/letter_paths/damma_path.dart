@@ -1,4 +1,7 @@
-static ui.Path getCustomDammah(Size size) {
+import 'dart:ui' as ui;
+
+class DammaPath {
+static ui.Path getCustomdamma(ui.Size size) {
   return ui.Path()
     ..moveTo(size.width * 0.523, size.height * 0.246)
     ..lineTo(size.width * 0.526, size.height * 0.246)
@@ -169,4 +172,5 @@ static ui.Path getCustomDammah(Size size) {
     ..lineTo(size.width * 0.366, size.height * 0.303)
     ..lineTo(size.width * 0.368, size.height * 0.301)
     ..lineTo(size.width * 0.372, size.height * 0.296);
+}
 }

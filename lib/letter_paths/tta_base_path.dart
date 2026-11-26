@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
-class TaaBasePath {
-  static ui.Path getPath(Size size) {
+class TtaBasePath {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.288, size.height * 0.543)
       ..lineTo(size.width * 0.290, size.height * 0.543)

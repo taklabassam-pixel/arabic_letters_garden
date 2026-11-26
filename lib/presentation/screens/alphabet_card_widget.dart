@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'tracing_screen.dart';
-import 'home_screen.dart';
 
 class AlphabetCardWidget extends StatefulWidget {
   final dynamic letter;
   final Color cardColor;
   final AudioPlayer audioPlayer;
   final AnimationController colorWaveController;
+  final VoidCallback? onTracingSuccess; // 👈 استقبال حدث نجاح التتبع من الشاشة الرئيسية
 
   const AlphabetCardWidget({
     Key? key,
@@ -15,6 +15,7 @@ class AlphabetCardWidget extends StatefulWidget {
     required this.cardColor,
     required this.audioPlayer,
     required this.colorWaveController,
+    this.onTracingSuccess,
   }) : super(key: key);
 
   @override
@@ -63,7 +64,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
   }
 
   Future<void> _playSound(String assetPath) async {
-    if (_isPlayingSound || assetPath.isEmpty) return; // منع التداخل أثناء التشغيل
+    if (_isPlayingSound || assetPath.isEmpty) return;
     try {
       await widget.audioPlayer.stop();
       await widget.audioPlayer.play(AssetSource(assetPath));
@@ -72,24 +73,20 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     }
   }
 
-  // دالة التشغيل المتتابع مع القفل التام لحين الاكتمال
   Future<void> _playCombinedAudio(String firstPath, String secondPath) async {
-    if (_isPlayingSound) return; // منع النقر المتكرر أثناء العمل
-    
+    if (_isPlayingSound) return;
     if (firstPath.isEmpty) return;
     
     try {
       await widget.audioPlayer.stop();
       
       setState(() {
-        _isPlayingSound = true; // تفعيل القفل الشامل
+        _isPlayingSound = true;
       });
 
-      // 1. تشغيل الملف الصوتي الأول
       await widget.audioPlayer.play(AssetSource(firstPath));
       await widget.audioPlayer.onPlayerComplete.first;
 
-      // 2. التحقق من وجود الملف الثاني وتشغيله بعد فاصل
       if (secondPath.isNotEmpty) {
         await Future.delayed(const Duration(milliseconds: 700));
         await widget.audioPlayer.play(AssetSource(secondPath));
@@ -100,7 +97,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
     } finally {
       if (mounted) {
         setState(() {
-          _isPlayingSound = false; // فك القفل تماماً بعد انتهاء الأصوات
+          _isPlayingSound = false;
         });
       }
     }
@@ -254,7 +251,6 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
   @override
   Widget build(BuildContext context) {
     return AbsorbPointer(
-      // تطبيق القفل الشامل: منع أي تفاعل باللمس أثناء تشغيل الصوت
       absorbing: _isPlayingSound,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
@@ -309,7 +305,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                             ),
                           ),
                           
-                          // 2. الصورة مع التشغيل المتتابع المربوط بالقفل
+                          // 2. الصورة مع التشغيل المتتابع
                           SizedBox(
                             height: cardHeight * 0.38,
                             child: Padding(
@@ -349,6 +345,7 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                     );
                   },
                 ),
+                
                 // 3. زر القلم للتتبع
                 Positioned(
                   bottom: 6,
@@ -382,6 +379,13 @@ class _AlphabetCardWidgetState extends State<AlphabetCardWidget> with TickerProv
                                 'tracingAsset': widget.letter.tracingAsset,
                                 'colorHex': widget.letter.colorHex,
                                 'svgPath': widget.letter.svgPath,
+                              },
+                              // 🎯 استقبال إشارة النجاح وإرسالها للـ HomeScreen
+                              onSuccessAudioPlayed: () {
+                                debugPrint("🔗 [AlphabetCardWidget] تم استلام نجاح التتبع من TracingScreen");
+                                if (widget.onTracingSuccess != null) {
+                                  widget.onTracingSuccess!();
+                                }
                               },
                             ),
                           ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
 class BaaPath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
    
     ..moveTo(size.width * 0.686, size.height * 0.405)

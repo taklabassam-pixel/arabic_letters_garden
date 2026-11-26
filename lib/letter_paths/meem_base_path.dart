@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class MeemBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.430, size.height * 0.483)
       ..lineTo(size.width * 0.430, size.height * 0.481)

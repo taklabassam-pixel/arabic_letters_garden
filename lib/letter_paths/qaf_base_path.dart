@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class QafBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.676, size.height * 0.528)
       ..lineTo(size.width * 0.679, size.height * 0.528)

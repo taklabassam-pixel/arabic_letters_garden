@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class KafMovementPath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.537, size.height * 0.276)
       ..lineTo(size.width * 0.539, size.height * 0.276)

@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class YaaBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.659, size.height * 0.459)
       ..lineTo(size.width * 0.661, size.height * 0.458)

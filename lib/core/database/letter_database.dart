@@ -32,7 +32,7 @@ class LetterDatabase {
       letterName: 'baa',
       diacritics: {
         DiacriticType.fatha: Offset(512.0, 430.0),
-        DiacriticType.dammah: Offset(512.0, 410.0),
+        DiacriticType.damma: Offset(512.0, 410.0),
         DiacriticType.kasrah: Offset(512.0, 770.0),
       },
       dotConfig: DotConfig(
@@ -48,7 +48,7 @@ class LetterDatabase {
       letterName: 'taa',
       diacritics: {
         DiacriticType.fatha: Offset(512.0, 430.0),
-        DiacriticType.dammah: Offset(512.0, 410.0),
+        DiacriticType.damma: Offset(512.0, 410.0),
         DiacriticType.kasrah: Offset(512.0, 770.0),
       },
       dotConfig: DotConfig(
@@ -64,7 +64,7 @@ class LetterDatabase {
       letterName: 'thaa',
       diacritics: {
         DiacriticType.fatha: Offset(512.0, 390.0),
-        DiacriticType.dammah: Offset(512.0, 370.0),
+        DiacriticType.damma: Offset(512.0, 370.0),
         DiacriticType.kasrah: Offset(512.0, 770.0),
       },
       dotConfig: DotConfig(

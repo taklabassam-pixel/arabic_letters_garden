@@ -95,7 +95,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
         final fileName = _childGender == 'girl' ? 'Yalla_esmek.mp3' : 'Yalla_esmak.mp3';
         await _speechPlayer.play(AssetSource('audio/static/$fileName'));
       } else if (state == 'WELCOME' && _childName.isNotEmpty) {
-        final nameAudioPath = 'audio/ahlan_names/اهلاَ_يا_$_childName.wav';
+        final nameAudioPath = 'audio/ahlan_names/اهلاَ_يا_$_childName.mp3';
         await _speechPlayer.play(AssetSource(nameAudioPath));
         await _speechPlayer.onPlayerComplete.first;
         await _speechPlayer.play(AssetSource('audio/static/ayya_harf.mp3'));
@@ -287,7 +287,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                                   children: [
                                     SizedBox(
                                       height: 70,
-                                      child: Image.asset('assets/images/he.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => const Text('👦', style: TextStyle(fontSize: 40))),
+                                      child: Image.asset('assets/images/he.webp', fit: BoxFit.contain, errorBuilder: (c, e, s) => const Text('👦', style: TextStyle(fontSize: 40))),
                                     ),
                                     const SizedBox(height: 8),
                                     const Text('أنا', style: TextStyle(color: Color(0xFF93C5FD), fontWeight: FontWeight.bold, fontSize: 16)),
@@ -310,7 +310,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                                   children: [
                                     SizedBox(
                                       height: 70,
-                                      child: Image.asset('assets/images/she.png', fit: BoxFit.contain, errorBuilder: (c, e, s) => const Text('👧', style: TextStyle(fontSize: 40))),
+                                      child: Image.asset('assets/images/she.webp', fit: BoxFit.contain, errorBuilder: (c, e, s) => const Text('👧', style: TextStyle(fontSize: 40))),
                                     ),
                                     const SizedBox(height: 8),
                                     const Text('أنا', style: TextStyle(color: Color(0xFFF472B6), fontWeight: FontWeight.bold, fontSize: 16)),

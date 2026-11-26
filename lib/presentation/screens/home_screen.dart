@@ -4,6 +4,8 @@ import '../../data/datasources/letter_local_datasource.dart';
 import '../../data/models/letter_model.dart';
 import 'alphabet_card_widget.dart';
 import 'dart:math' as math;
+import 'game_webview_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +23,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final PageController _pageController = PageController(viewportFraction: 0.85);
   
   int _currentIndex = 0;
+
+  // 🎯 متغيرات تتبع حالة اللعبة والتحدي
+  int _correctStreak = 0;       // عداد تتبع النجاحات المتتالية
+  int _wrongAttempts = 0;       // عداد الأخطاء
+  bool _isGameWindowOpen = false; // حالة نافذة اللعبة
 
   @override
   void initState() {
@@ -62,6 +69,259 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       return Color(int.parse(hexColor.replaceFirst('#', '0xFF')));
     } catch (e) {
       return Colors.blue;
+    }
+  }
+
+  // 🔓 فتح نافذة اللعبة تلقائياً عند إنجاز 3 تتبعات صحيحة
+  // 🔓 فتح نافذة اللعبة التفاعلية وإظهارها مرئياً على الشاشة
+  void _openGameWindow() {
+    setState(() {
+      _isGameWindowOpen = true;
+    });
+
+    debugPrint("🔓 جاري عرض نافذة اللعبة التفاعلية مرئياً على الشاشة...");
+
+ // إظهار نافذة منبثقة مكبّرة مع مساحة أوسع وصورة بجودة عرض أعلى
+showDialog(
+  context: context,
+  barrierDismissible: false, // منع الإغلاق بالضغط خارج النافذة
+  builder: (context) => AlertDialog(
+    insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+    contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    backgroundColor: const Color(0xFFFFF9C4),
+    title: const Text(
+      '🎉 رائع جداً! هيا بنا نلعب!🎉',
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: Colors.green,
+        fontWeight: FontWeight.bold,
+        fontSize: 24,
+        fontFamily: 'Amiri',
+      ),
+      textDirection: TextDirection.rtl,
+    ),
+    content: SizedBox(
+      width: 440,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: const Color(0xFF4CAF50),
+                width: 2.5,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                'assets/images/goto_play.webp',
+                height: 250,
+                width: double.infinity,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                cacheWidth: 1200,
+                cacheHeight: 1200,
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint('❌ فشل تحميل الصورة goto_play.webp: $error');
+                  return const Text(
+                    'تعذر تحميل الصورة',
+                    style: TextStyle(color: Colors.red),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'لقد أنجزت 3 تتبعات صحيحة متتالية بنجاح!',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            textDirection: TextDirection.rtl,
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      Center(
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF4CAF50),
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: () async {
+            // 1. إغلاق نافذة التهنئة
+            Navigator.of(context).pop();
+
+            // 2. إعادة تصفير العداد وتحديث الحالة
+            setState(() {
+              _isGameWindowOpen = false;
+              _correctStreak = 0;
+            });
+
+            // 3. بناء رابط اللعبة بشكل دقيق بناءً على عنوان المتصفح الحالي
+            final Uri gameUri = Uri.base.resolve('game/index.html');
+
+            if (await canLaunchUrl(gameUri)) {
+              await launchUrl(gameUri, mode: LaunchMode.externalApplication);
+              debugPrint("🎮 تم فتح اللعبة بنجاح في متصفح Chrome عبر: $gameUri");
+            } else {
+              debugPrint("❌ تعذر فتح رابط اللعبة: $gameUri");
+            }
+          },
+          child: const Text(
+            'العب الآن!',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+  }
+
+// 🛑 إغلاق نافذة اللعبة والعودة للواجهة الرئيسية عند بلوغ خطأين
+void _closeGameWindowAndReturnHome() {
+  debugPrint('🛑 [CloseGame] تم استدعاء _closeGameWindowAndReturnHome | mounted=$mounted | wrongAttempts=$_wrongAttempts');
+
+  setState(() {
+    _isGameWindowOpen = false;
+    _correctStreak = 0;
+    _wrongAttempts = 0;
+  });
+
+  if (!mounted) {
+    debugPrint('⚠️ [CloseGame] الشاشة غير mounted، لن يتم عرض النافذة.');
+    return;
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+
+    showDialog(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false, // منع الإغلاق بالضغط خارج النافذة
+      builder: (dialogContext) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: const Color(0xFFFFF9C4),
+        title: const Text(
+          'تنبيه ⚠️',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.redAccent,
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            fontFamily: 'Amiri',
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+        content: SizedBox(
+          width: 440,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.orangeAccent,
+                    width: 2.5,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Text(
+                  'لا تحزن. اجتهد أكثر وستعود إلى اللعبة!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Amiri',
+                    color: Colors.black87,
+                  ),
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          Center(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF4CAF50),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop(),
+              child: const Text(
+                'حسناً',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  });
+
+  debugPrint("❌ تم إغلاق نافذة اللعبة والعودة للواجهة الرئيسية.");
+}
+
+  // 🎮 الدالة المركزية لاستقبال الأحداث وتحديث العدادات بدقة
+  void handleGameEvent(String eventType) {
+    debugPrint("📥 [HomeScreen] استقبل حدثاً نوعه: $eventType");
+
+    if (eventType == 'correct') {
+      setState(() {
+        _correctStreak++;
+        _wrongAttempts = 0; 
+      });
+
+      // 🔍 تتبّع قيمة العداد الحالية في الكونسول
+      debugPrint("📈 [HomeScreen] عداد النجاح الحالي (_correctStreak) = $_correctStreak");
+
+      if (_correctStreak >= 3 && !_isGameWindowOpen) {
+        debugPrint("🔓 [HomeScreen] تم تحقيق الشرط (3 نجاحات)! استدعاء _openGameWindow الآن...");
+        _openGameWindow();
+      } else {
+        debugPrint("⏳ [HomeScreen] لم يتم بلوغ الشرط بعد (مطلوب 3، الحالي: $_correctStreak). نافذة اللعبة مفتوحة؟ $_isGameWindowOpen");
+      }
+      
+    } else if (eventType == 'wrong') {
+      setState(() {
+        _wrongAttempts++;
+        _correctStreak = 0; 
+      });
+      debugPrint("📉 [HomeScreen] خطأ مسجل! عداد الأخطاء = $_wrongAttempts، وتم تصفير _correctStreak.");
+
+      if (_wrongAttempts >= 2 && _isGameWindowOpen) {
+        _closeGameWindowAndReturnHome();
+      }
     }
   }
 
@@ -182,6 +442,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                                 cardColor: cardColor,
                                 audioPlayer: _audioPlayer,
                                 colorWaveController: _colorWaveController,
+
+                                onTracingSuccess: () {
+                                debugPrint("📈 [HomeScreen] تم استلام نبضة نجاح التتبع! زيادة العداد...");
+                                handleGameEvent('correct'); 
+                              },
                               ),
                             ),
                           );
@@ -191,7 +456,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   ),
                 ),
 
-                // 2. 🎛️ أزرار التنقل (السابق / التالي) والعداد في الأسفل
+                // 2. أزرار التنقل (السابق / التالي) والعداد في الأسفل
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                   child: Row(
@@ -218,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         ),
                       ),
 
-                      // مؤشر رقم البطاقة (مثلاً 1 / 28)
+                      // مؤشر رقم البطاقة
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(

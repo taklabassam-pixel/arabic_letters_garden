@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class FathaPath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.497, size.height * 0.124)
       ..lineTo(size.width * 0.499, size.height * 0.124)

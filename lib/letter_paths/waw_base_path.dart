@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class WawBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.614, size.height * 0.523)
       ..lineTo(size.width * 0.617, size.height * 0.523)

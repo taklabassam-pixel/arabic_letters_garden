@@ -35,55 +35,98 @@ class TracingEvaluationEngine {
     return waypoints;
   }
 
-  static bool validateStrokePath({
+static bool validateStrokePath({
     required List<Offset?> userPoints,
     required List<Offset> waypoints,
     required double maxAllowedDeviation,
   }) {
     List<Offset> activePoints = userPoints.whereType<Offset>().toList();
-    
+
     if (activePoints.length < 12 || waypoints.isEmpty) {
-      return false; 
+      debugPrint(
+        '⚠️ [TracingEval] محاولة غير مكتملة: activePoints=${activePoints.length}, waypoints=${waypoints.length}',
+      );
+      return false;
     }
 
-    int matchedWaypointsCount = 0;
-    int currentWaypointIndex = 0;
+    final Set<int> visitedWaypointIndices = <int>{};
+    int maxWaypointIndex = 0;
     int outOfBoundsPoints = 0;
+    int? previousMatchedIndex;
 
     for (Offset userPoint in activePoints) {
-      bool isNearAnyWaypoint = false;
+      double bestDistance = double.infinity;
+      int bestIndex = -1;
 
-      for (int i = currentWaypointIndex; i < waypoints.length; i++) {
+      for (int i = 0; i < waypoints.length; i++) {
         double distance = (userPoint - waypoints[i]).distance;
-
-        if (distance <= maxAllowedDeviation) {
-          isNearAnyWaypoint = true;
-          if (i >= currentWaypointIndex) {
-            currentWaypointIndex = i;
-            matchedWaypointsCount++;
-          }
-          break;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = i;
         }
       }
 
-      if (!isNearAnyWaypoint) {
+      if (bestIndex != -1 && bestDistance <= maxAllowedDeviation) {
+        visitedWaypointIndices.add(bestIndex);
+
+        // وصل الفهارس المتقاربة في نفس المقطع عند التحرك السريع
+        if (previousMatchedIndex != null &&
+            (bestIndex - previousMatchedIndex).abs() <= 12) {
+          final int start = previousMatchedIndex < bestIndex
+              ? previousMatchedIndex
+              : bestIndex;
+          final int end = previousMatchedIndex > bestIndex
+              ? previousMatchedIndex
+              : bestIndex;
+          for (int idx = start; idx <= end; idx++) {
+            visitedWaypointIndices.add(idx);
+          }
+        }
+
+        previousMatchedIndex = bestIndex;
+        if (bestIndex > maxWaypointIndex) {
+          maxWaypointIndex = bestIndex;
+        }
+      } else {
+        previousMatchedIndex = null;
         outOfBoundsPoints++;
       }
     }
 
+    double coverageRatio = visitedWaypointIndices.length / waypoints.length;
+    double requiredCoverageRatio = 0.25;
     double deviationRatio = outOfBoundsPoints / activePoints.length;
-    
-    bool hasCompletedPath = matchedWaypointsCount >= (waypoints.length * 0.45); 
-    bool hasValidDeviation = deviationRatio <= 0.25;
+    double maxAllowedDeviationRatio = 0.30;
 
-    return hasCompletedPath && hasValidDeviation;
+    bool hasCompletedPath = coverageRatio >= requiredCoverageRatio;
+    bool hasValidDeviation = deviationRatio <= maxAllowedDeviationRatio;
+    bool isValid = hasCompletedPath && hasValidDeviation;
+
+    debugPrint(
+      '📊 [TracingEval] النتيجة=${isValid ? "✅ ناجح" : "❌ فاشل"} | '
+      'التغطية=${(coverageRatio * 100).toStringAsFixed(1)}% '
+      '(مطلوب ≥ ${(requiredCoverageRatio * 100).toStringAsFixed(0)}%, '
+      'visited=${visitedWaypointIndices.length}/${waypoints.length}, '
+      'maxIdx=$maxWaypointIndex) | '
+      'الانحراف=${(deviationRatio * 100).toStringAsFixed(1)}% '
+      '(حد ≤ ${(maxAllowedDeviationRatio * 100).toStringAsFixed(0)}%, '
+      'out=$outOfBoundsPoints/${activePoints.length}, '
+      'tol=${maxAllowedDeviation.toStringAsFixed(1)})',
+    );
+
+    return isValid;
   }
 }
 
 class TracingScreen extends StatefulWidget {
   final Map<String, dynamic> letterData;
+  final VoidCallback? onSuccessAudioPlayed; // 👈 1. استقبال دالة إحصاء نجاح التتبع من HomeScreen
 
-  const TracingScreen({Key? key, required this.letterData}) : super(key: key);
+  const TracingScreen({
+    Key? key, 
+    required this.letterData,
+    this.onSuccessAudioPlayed, // تمريرها هنا
+  }) : super(key: key);
 
   @override
   State<TracingScreen> createState() => _TracingScreenState();
@@ -196,7 +239,7 @@ class _TracingScreenState extends State<TracingScreen> {
     bool isSuccess = TracingEvaluationEngine.validateStrokePath(
       userPoints: userPoints,
       waypoints: waypoints,
-      maxAllowedDeviation: 84.0, 
+      maxAllowedDeviation: 80.0, 
     );
 
     Future.delayed(const Duration(milliseconds: 400), () async {
@@ -206,14 +249,26 @@ class _TracingScreenState extends State<TracingScreen> {
           _levelsStatus[levelIndex]?[boxIndex] = isSuccess ? 1 : 2;
         });
 
-        if (isSuccess) {
-          try {
-            await _audioPlayer.play(AssetSource('audio/success.mp3'));
-          } catch (e) {
-            debugPrint("Error playing success sound: $e");
-          }
-          _confettiController.play(); // 🎉 الاحتفال المستقل للبطاقة الناجحة
-        } else {
+       if (isSuccess) {
+  try {
+    await _audioPlayer.play(AssetSource('audio/success.mp3'));
+    
+    // 🔍 حقن تتبع للكونسول
+    debugPrint("🎵 [TracingScreen] تم تشغيل صوت النجاح success.mp3 بنجاح!");
+
+    // إبلاغ الـ HomeScreen
+    if (widget.onSuccessAudioPlayed != null) {
+      debugPrint("📤 [TracingScreen] يتم الآن إرسال إشارة 'correct' إلى HomeScreen...");
+      widget.onSuccessAudioPlayed!();
+    } else {
+      debugPrint("⚠️ [TracingScreen] تنبيه: onSuccessAudioPlayed غير معرف (null)!");
+    }
+
+  } catch (e) {
+    debugPrint("❌ [TracingScreen] خطأ في تشغيل صوت النجاح: $e");
+  }
+  _confettiController.play();
+} else {
           try {
             await _audioPlayer.play(AssetSource('audio/wrong.mp3'));
           } catch (e) {

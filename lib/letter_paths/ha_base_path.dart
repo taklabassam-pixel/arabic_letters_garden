@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 class HaBasePath {
-  static ui.Path getPath(Size size) {
+  static ui.Path getPath(ui.Size size) {
     return ui.Path()
       ..moveTo(size.width * 0.459, size.height * 0.384)
       ..lineTo(size.width * 0.457, size.height * 0.384)
