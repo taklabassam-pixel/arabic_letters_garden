@@ -1,0 +1,53 @@
+name: arabic_letters_garden
+description: "A new Flutter project."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.4.2  
+  url_launcher: ^6.2.5
+  audioplayers: ^6.0.0 
+  video_player: ^2.8.6
+  confetti: ^0.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/data/
+    - assets/images/
+    - assets/images/letters/
+    - assets/video/
+    - assets/audio/
+    - assets/audio/static/
+    - assets/audio/ahlan_names/
+    - assets/audio/sounds/
+    - assets/audio/letter_word/
+    - assets/audio/letters_name/
+    
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Bold.ttf
+         
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Bold.ttf
+        
+    - family: Changa
+      fonts:
+        - asset: assets/fonts/Changa-Bold.ttf
+        
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Bold.ttf
