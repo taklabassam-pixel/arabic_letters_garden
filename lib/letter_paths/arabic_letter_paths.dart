@@ -57,17 +57,7 @@ class ArabicLetterPaths {
           ],
         );
 
-      case 'ة':
-      case 'TaaMarbuta':
-        return _withDots(
-          basePath: HaBasePath.getPath(size),
-          size: size,
-          dotFractions: const [
-            Offset(0.45, 0.27),
-            Offset(0.55, 0.27),
-          ],
-        );
-
+      
       case 'ث':
       case 'Thaa':
         return _withDots(
@@ -231,6 +221,17 @@ class ArabicLetterPaths {
       case 'ه':
       case 'HaaEnding':
         return HaaBasePath.getPath(size);
+
+        case 'ة':
+      case 'TaaMarbuta':
+        return _withDots(
+          basePath: HaBasePath.getPath(size),
+          size: size,
+          dotFractions: const [
+            Offset(0.45, 0.27),
+            Offset(0.55, 0.27),
+          ],
+        );
 
       case 'و':
       case 'ؤ':

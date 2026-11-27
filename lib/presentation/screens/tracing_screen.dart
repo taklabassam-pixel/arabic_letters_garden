@@ -239,7 +239,7 @@ class _TracingScreenState extends State<TracingScreen> {
     bool isSuccess = TracingEvaluationEngine.validateStrokePath(
       userPoints: userPoints,
       waypoints: waypoints,
-      maxAllowedDeviation: 80.0, 
+      maxAllowedDeviation: 82.0, 
     );
 
     Future.delayed(const Duration(milliseconds: 400), () async {

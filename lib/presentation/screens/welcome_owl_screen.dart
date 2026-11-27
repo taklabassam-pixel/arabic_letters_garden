@@ -12,11 +12,13 @@ class OwlWelcomeScreen extends StatefulWidget {
 }
 
 class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
+  bool _isAudioPlaying = false;
+
   String _dialogueState = 'ASK_GENDER';
   String? _childGender;
   String _selectedLetter = '';
   String _childName = '';
-  
+
   late final AudioPlayer _speechPlayer;
   late VideoPlayerController _videoController;
   bool _isVideoInitialized = false;
@@ -25,7 +27,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
   void initState() {
     super.initState();
     _speechPlayer = AudioPlayer();
-    
+
     _videoController = VideoPlayerController.asset('assets/video/koko_welcome.mp4')
       ..initialize().then((_) {
         if (mounted) {
@@ -37,12 +39,14 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
       });
 
     _speechPlayer.onPlayerStateChanged.listen((state) {
-      if (!mounted || !_isVideoInitialized) return;
-      if (state == PlayerState.playing) {
+      if (!mounted) return;
+      if (state == PlayerState.playing && _isVideoInitialized) {
         _videoController.seekTo(Duration.zero);
         _videoController.play();
       } else if (state == PlayerState.completed || state == PlayerState.stopped) {
-        _videoController.pause();
+        if (_isVideoInitialized) {
+          _videoController.pause();
+        }
       }
     });
   }
@@ -81,31 +85,64 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
         .toList();
   }
 
- // تعريف موحد ودقيق لتسلسل الصوت بناءً على حالة الحوار الحالية
-  void _playAudioSequenceForState(String state) async {
+  Future<void> _waitForCurrentClipComplete() async {
     try {
+      await _speechPlayer.onPlayerComplete.first.timeout(const Duration(seconds: 25));
+    } catch (_) {
+      // حماية من التعليق في حال انقطاع حدث الإكمال
+    }
+  }
+
+  void requestNavigateToHome() {
+    if (_isAudioPlaying || !mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
+  }
+
+  void _changeDialogueStateWhenIdle(String nextState) {
+    if (_isAudioPlaying) return;
+    setState(() {
+      _dialogueState = nextState;
+    });
+  }
+
+  // تعريف موحد ودقيق لتسلسل الصوت بناءً على حالة الحوار الحالية
+  Future<void> _playAudioSequenceForState(String state) async {
+    if (!mounted) return;
+    setState(() => _isAudioPlaying = true);
+    try {
+      await _speechPlayer.stop();
       if (state == 'ASK_GENDER') {
         await _speechPlayer.play(AssetSource('audio/static/ahlan_wasahlan.mp3'));
-        await _speechPlayer.onPlayerComplete.first;
-       
+        await _waitForCurrentClipComplete();
       } else if (state == 'ASK_LETTER' && _childGender != null) {
         final fileName = _childGender == 'girl' ? 'Shou_ya_shatra.mp3' : 'Shou_ya_shater.mp3';
         await _speechPlayer.play(AssetSource('audio/static/$fileName'));
+        await _waitForCurrentClipComplete();
       } else if (state == 'ASK_NAME' && _childGender != null) {
         final fileName = _childGender == 'girl' ? 'Yalla_esmek.mp3' : 'Yalla_esmak.mp3';
         await _speechPlayer.play(AssetSource('audio/static/$fileName'));
+        await _waitForCurrentClipComplete();
       } else if (state == 'WELCOME' && _childName.isNotEmpty) {
         final nameAudioPath = 'audio/ahlan_names/اهلاَ_يا_$_childName.mp3';
         await _speechPlayer.play(AssetSource(nameAudioPath));
-        await _speechPlayer.onPlayerComplete.first;
+        await _waitForCurrentClipComplete();
+        if (!mounted) return;
         await _speechPlayer.play(AssetSource('audio/static/ayya_harf.mp3'));
+        await _waitForCurrentClipComplete();
       }
     } catch (e) {
       debugPrint('Audio playback error: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isAudioPlaying = false);
+      }
     }
   }
 
   void _handleSelectGender(String gender) {
+    if (_isAudioPlaying) return;
     setState(() {
       _childGender = gender;
       _selectedLetter = '';
@@ -115,6 +152,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
   }
 
   void _handleSelectLetter(String letter) {
+    if (_isAudioPlaying) return;
     setState(() {
       _selectedLetter = letter;
       _dialogueState = 'ASK_NAME';
@@ -123,6 +161,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
   }
 
   void _handleSelectName(String name) {
+    if (_isAudioPlaying) return;
     setState(() {
       _childName = name;
       _dialogueState = 'WELCOME';
@@ -157,12 +196,14 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
         await _videoController.seekTo(Duration.zero);
         await _videoController.play();
       }
-      _playAudioSequenceForState(_dialogueState);
+      await _playAudioSequenceForState(_dialogueState);
     } catch (e) {
       debugPrint('Welcome audio/video error: $e');
     }
   }
+
   void _resetToHome() {
+    if (_isAudioPlaying) return;
     setState(() {
       _childGender = null;
       _selectedLetter = '';
@@ -184,7 +225,9 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
           child: Stack(
             children: [
               Positioned(
-                top: 0, left: 0, right: 0,
+                top: 0,
+                left: 0,
+                right: 0,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   color: const Color(0xFF0F172A).withOpacity(0.8),
@@ -197,7 +240,7 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                           children: const [
                             Text('🌙', style: TextStyle(fontSize: 26)),
                             SizedBox(width: 8),
-                            Text('حَديقةُ الحروفِ النَّاطقة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
+                            Text('حَديقةُ الحروفِ النَّاطقة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
                           ],
                         ),
                       ),
@@ -241,7 +284,6 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                                 )
                               else
                                 const Center(child: CircularProgressIndicator(color: Colors.amber)),
-                              
                               Positioned.fill(
                                 child: Listener(
                                   behavior: HitTestBehavior.opaque,
@@ -323,7 +365,8 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                       ],
                       if (_dialogueState == 'ASK_LETTER') ...[
                         SizedBox(
-                          height: 180, width: 280,
+                          height: 180,
+                          width: 280,
                           child: GridView.builder(
                             itemCount: availableLetters.length,
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 8, mainAxisSpacing: 8),
@@ -343,13 +386,14 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () => setState(() => _dialogueState = 'ASK_GENDER'),
+                          onPressed: () => _changeDialogueStateWhenIdle('ASK_GENDER'),
                           child: const Text('↩️ تغيير الاختيار', style: TextStyle(color: Color(0xFFFBBF24))),
                         ),
                       ],
                       if (_dialogueState == 'ASK_NAME') ...[
                         SizedBox(
-                          height: 180, width: 240,
+                          height: 180,
+                          width: 240,
                           child: ListView.builder(
                             itemCount: filteredNames.length,
                             itemBuilder: (context, index) {
@@ -370,21 +414,14 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () => setState(() => _dialogueState = 'ASK_LETTER'),
+                          onPressed: () => _changeDialogueStateWhenIdle('ASK_LETTER'),
                           child: const Text('🔄 تغيير الحرف', style: TextStyle(color: Color(0xFFFBBF24))),
                         ),
                       ],
-                       if (_dialogueState == 'WELCOME') ...[
+                      if (_dialogueState == 'WELCOME') ...[
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const HomeScreen(),
-                              ),
-                            );
-                          },
+                          onPressed: requestNavigateToHome,
                           icon: const Icon(Icons.park),
                           label: const Text('الانطلاق إلى حديقة الحروف 🌸', style: TextStyle(fontSize: 18, fontFamily: 'Cairo')),
                           style: ElevatedButton.styleFrom(

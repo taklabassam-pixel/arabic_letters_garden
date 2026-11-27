@@ -24,7 +24,7 @@ const List<NamePattern> KNOWN_NAME_PATTERNS = [
    NamePattern(id: 'osama', name: 'أسامة', gender: 'boy' ),
    NamePattern(id: 'amjad', name: 'أمجد', gender: 'boy' ),
    NamePattern(id: 'asser', name: 'آسر', gender: 'boy' ),
-
+   
   // حرف الباء
    NamePattern(id: 'badr', name: 'بدر', gender: 'boy' ),
    NamePattern(id: 'bilal', name: 'بلال', gender: 'boy' ),
@@ -76,6 +76,7 @@ const List<NamePattern> KNOWN_NAME_PATTERNS = [
    NamePattern(id: 'dhea', name: 'ضياء', gender: 'boy' ),
 
   // حرف العين وغين وفاء وقاف
+   NamePattern(id: 'abbas', name: 'عباس', gender: 'boy' ),
    NamePattern(id: 'omar', name: 'عمر', gender: 'boy' ),
    NamePattern(id: 'ali', name: 'علي', gender: 'boy' ),
    NamePattern(id: 'obada', name: 'عبادة', gender: 'boy' ),

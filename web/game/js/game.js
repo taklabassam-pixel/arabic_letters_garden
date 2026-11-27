@@ -780,7 +780,7 @@ function closeGameWindowAndReturnHome() {
     ].join(';');
 
     const img = document.createElement('img');
-    img.src = './assets/images/try_again.webp';
+    img.src = '../../assets/images/letters/try_again.webp';
     img.alt = 'حاول مرة أخرى';
     img.style.cssText = [
       'max-width: 100%',
@@ -847,7 +847,7 @@ function closeGameWindowAndReturnHome() {
     } catch (err) {
       console.warn('تعذر إغلاق النافذة تلقائياً:', err);
     }
-  }, 3250);
+  }, 3800);
 }
 
 function switchLevel(level) {

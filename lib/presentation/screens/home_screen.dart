@@ -72,198 +72,75 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     }
   }
 
-  // 🔓 فتح نافذة اللعبة تلقائياً عند إنجاز 3 تتبعات صحيحة
-  // 🔓 فتح نافذة اللعبة التفاعلية وإظهارها مرئياً على الشاشة
-  void _openGameWindow() {
+void _openGameWindow() {
     setState(() {
       _isGameWindowOpen = true;
     });
 
     debugPrint("🔓 جاري عرض نافذة اللعبة التفاعلية مرئياً على الشاشة...");
 
- // إظهار نافذة منبثقة مكبّرة مع مساحة أوسع وصورة بجودة عرض أعلى
-showDialog(
-  context: context,
-  barrierDismissible: false, // منع الإغلاق بالضغط خارج النافذة
-  builder: (context) => AlertDialog(
-    insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-    contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    backgroundColor: const Color(0xFFFFF9C4),
-    title: const Text(
-      '🎉 رائع جداً! هيا بنا نلعب!🎉',
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: Colors.green,
-        fontWeight: FontWeight.bold,
-        fontSize: 24,
-        fontFamily: 'Amiri',
-      ),
-      textDirection: TextDirection.rtl,
-    ),
-    content: SizedBox(
-      width: 440,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: const Color(0xFF4CAF50),
-                width: 2.5,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 8,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'assets/images/goto_play.webp',
-                height: 250,
-                width: double.infinity,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                cacheWidth: 1200,
-                cacheHeight: 1200,
-                errorBuilder: (context, error, stackTrace) {
-                  debugPrint('❌ فشل تحميل الصورة goto_play.webp: $error');
-                  return const Text(
-                    'تعذر تحميل الصورة',
-                    style: TextStyle(color: Colors.red),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'لقد أنجزت 3 تتبعات صحيحة متتالية بنجاح!',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            textDirection: TextDirection.rtl,
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      Center(
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF4CAF50),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-          onPressed: () async {
-            // 1. إغلاق نافذة التهنئة
-            Navigator.of(context).pop();
-
-            // 2. إعادة تصفير العداد وتحديث الحالة
-            setState(() {
-              _isGameWindowOpen = false;
-              _correctStreak = 0;
-            });
-
-            // 3. بناء رابط اللعبة بشكل دقيق بناءً على عنوان المتصفح الحالي
-            final Uri gameUri = Uri.base.resolve('game/index.html');
-
-            if (await canLaunchUrl(gameUri)) {
-              await launchUrl(gameUri, mode: LaunchMode.externalApplication);
-              debugPrint("🎮 تم فتح اللعبة بنجاح في متصفح Chrome عبر: $gameUri");
-            } else {
-              debugPrint("❌ تعذر فتح رابط اللعبة: $gameUri");
-            }
-          },
-          child: const Text(
-            'العب الآن!',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ),
-    ],
-  ),
-);
-  }
-
-// 🛑 إغلاق نافذة اللعبة والعودة للواجهة الرئيسية عند بلوغ خطأين
-void _closeGameWindowAndReturnHome() {
-  debugPrint('🛑 [CloseGame] تم استدعاء _closeGameWindowAndReturnHome | mounted=$mounted | wrongAttempts=$_wrongAttempts');
-
-  setState(() {
-    _isGameWindowOpen = false;
-    _correctStreak = 0;
-    _wrongAttempts = 0;
-  });
-
-  if (!mounted) {
-    debugPrint('⚠️ [CloseGame] الشاشة غير mounted، لن يتم عرض النافذة.');
-    return;
-  }
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-
+    // إظهار نافذة منبثقة تفاعلية للطفل كمكافأة لإنجازه مع صورة goto_play.webp
     showDialog(
       context: context,
-      useRootNavigator: true,
       barrierDismissible: false, // منع الإغلاق بالضغط خارج النافذة
-      builder: (dialogContext) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-        contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         backgroundColor: const Color(0xFFFFF9C4),
         title: const Text(
-          'تنبيه ⚠️',
+          '🎉 رائع جداً! هيا بنا نلعب!🎉',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.redAccent,
+            color: Colors.green,
             fontWeight: FontWeight.bold,
-            fontSize: 22,
+            fontSize: 24,
             fontFamily: 'Amiri',
           ),
           textDirection: TextDirection.rtl,
         ),
         content: SizedBox(
-          width: 440,
+          height: 310,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: Colors.orangeAccent,
-                    width: 2.5,
+                    color: const Color(0xFFFF9800),
+                    width: 4,
                   ),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
+                      color: const Color(0xFFFF9800).withOpacity(0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: const Text(
-                  'لا تحزن. اجتهد أكثر وستعود إلى اللعبة!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Amiri',
-                    color: Colors.black87,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Image.asset(
+                    'assets/images/goto_play.webp',
+                    height: 220,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      debugPrint('❌ فشل تحميل الصورة goto_play.webp: $error');
+                      return const Text(
+                        'تعذر تحميل الصورة',
+                        style: TextStyle(color: Colors.red),
+                      );
+                    },
                   ),
-                  textDirection: TextDirection.rtl,
                 ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'لقد أنجزت 3 تتبعات صحيحة متتالية بنجاح!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                textDirection: TextDirection.rtl,
               ),
             ],
           ),
@@ -277,9 +154,28 @@ void _closeGameWindowAndReturnHome() {
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              onPressed: () => Navigator.of(dialogContext, rootNavigator: true).pop(),
+              onPressed: () async {
+                // 1. إغلاق نافذة التهنئة
+                Navigator.of(context).pop();
+
+                // 2. إعادة تصفير العداد وتحديث الحالة
+                setState(() {
+                  _isGameWindowOpen = false;
+                  _correctStreak = 0;
+                });
+
+                // 3. 🚀 بناء رابط اللعبة بشكل دقيق بناءً على عنوان المتصفح الحالي
+                final Uri gameUri = Uri.base.resolve('game/index.html');
+
+                if (await canLaunchUrl(gameUri)) {
+                  await launchUrl(gameUri, mode: LaunchMode.externalApplication);
+                  debugPrint("🎮 تم فتح اللعبة بنجاح في متصفح Chrome عبر: $gameUri");
+                } else {
+                  debugPrint("❌ تعذر فتح رابط اللعبة: $gameUri");
+                }
+              },
               child: const Text(
-                'حسناً',
+                'العب الآن!',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
@@ -287,10 +183,37 @@ void _closeGameWindowAndReturnHome() {
         ],
       ),
     );
-  });
+  }
+  
+  // 🛑 إغلاق نافذة اللعبة والعودة للواجهة الرئيسية عند بلوغ خطأين
+  void _closeGameWindowAndReturnHome() {
+    setState(() {
+      _isGameWindowOpen = false;
+      _correctStreak = 0;
+      _wrongAttempts = 0;
+    });
 
-  debugPrint("❌ تم إغلاق نافذة اللعبة والعودة للواجهة الرئيسية.");
-}
+    if (mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('تنبيه ⚠️', textDirection: TextDirection.rtl),
+          content: const Text(
+            'عذراً، لقد أخطأت مرتين! سيتم إغلاق نافذة اللعبة والعودة للواجهة الأساسية.',
+            textDirection: TextDirection.rtl,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('حسناً'),
+            ),
+          ],
+        ),
+      );
+    }
+    debugPrint("❌ تم إغلاق نافذة اللعبة والعودة للواجهة الرئيسية.");
+  }
 
   // 🎮 الدالة المركزية لاستقبال الأحداث وتحديث العدادات بدقة
   void handleGameEvent(String eventType) {
