@@ -231,25 +231,49 @@ class _OwlWelcomeScreenState extends State<OwlWelcomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   color: const Color(0xFF0F172A).withOpacity(0.8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: _resetToHome,
-                        child: Row(
-                          children: const [
-                            Text('🌙', style: TextStyle(fontSize: 26)),
-                            SizedBox(width: 8),
-                            Text('حَديقةُ الحروفِ النَّاطقة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFFBBF24))),
-                          ],
+                  child: SizedBox(
+                    height: 44,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Center(
+                          child: GestureDetector(
+                            onTap: _resetToHome,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Text('', style: TextStyle(fontSize: 26)),
+                                SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'حَديقةُ الحروفِ النَّاطقة',
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFFFBBF24),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      ElevatedButton(
-                        onPressed: _resetToHome,
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.white12, foregroundColor: Colors.white, elevation: 0),
-                        child: const Text('↩️ عودة'),
-                      ),
-                    ],
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: ElevatedButton(
+                            onPressed: _resetToHome,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white12,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                            ),
+                            child: const Text('↩️ عودة'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
