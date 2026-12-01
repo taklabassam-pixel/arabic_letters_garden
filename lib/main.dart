@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'presentation/screens/welcome_owl_screen.dart'; // 👈 استيراد شاشة البومة الترحيبية
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
