@@ -142,7 +142,7 @@ const gameData = [
     id: 'burtuqal',
     letter: 'ب',
     word: 'بُرْتُقَالٌ',
-    imagePath: '../../assets/images/letters/burtuqala.webp',
+    imagePath: '../../assets/images/letters/burtuqal.webp',
     audioPath: './assets/audio/words/burtuqala.mp3',
     letterAudioPath: '../../assets/audio/letter_word/baa_damma_1.mp3',
     pictureAudioPath: '../../assets/audio/letter_word/baa_damma_2.mp3'

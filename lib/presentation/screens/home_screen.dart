@@ -4,7 +4,6 @@ import '../../data/datasources/letter_local_datasource.dart';
 import '../../data/models/letter_model.dart';
 import 'alphabet_card_widget.dart';
 import 'dart:math' as math;
-import 'game_webview_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,6 +53,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       await Future.delayed(const Duration(seconds: 3));
     }
   }
+
+ Future<void> openGameLink() async {
+  final uri = Uri.parse(
+    'https://taklabassam-pixel.github.io/arabic-letters-game/',
+  );
+  try {
+    await launchUrl(
+      uri,
+      mode: LaunchMode.platformDefault,
+      webOnlyWindowName: '_self',
+    );
+    debugPrint("🎮 تم فتح اللعبة بنجاح عبر: $uri");
+  } catch (e) {
+    debugPrint("❌ تعذر فتح رابط اللعبة: $uri | السبب: $e");
+  }
+}
 
   @override
   void dispose() {
@@ -155,25 +170,31 @@ void _openGameWindow() {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () async {
-                // 1. إغلاق نافذة التهنئة
-                Navigator.of(context).pop();
+              // 1. إغلاق نافذة التهنئة
+              Navigator.of(context).pop();
 
-                // 2. إعادة تصفير العداد وتحديث الحالة
-                setState(() {
-                  _isGameWindowOpen = false;
-                  _correctStreak = 0;
-                });
+              // 2. إعادة تصفير العداد وتحديث الحالة
+              setState(() {
+                _isGameWindowOpen = false;
+                _correctStreak = 0;
+              });
 
-                // 3. 🚀 بناء رابط اللعبة بشكل دقيق بناءً على عنوان المتصفح الحالي
-                final Uri gameUri = Uri.base.resolve('game/index.html');
+              // 3. فتح رابط اللعبة المستقلة مباشرة
+              final Uri gameUri = Uri.parse(
+                'https://taklabassam-pixel.github.io/arabic-letters-game/',
+              );
 
-                if (await canLaunchUrl(gameUri)) {
-                  await launchUrl(gameUri, mode: LaunchMode.externalApplication);
-                  debugPrint("🎮 تم فتح اللعبة بنجاح في متصفح Chrome عبر: $gameUri");
-                } else {
-                  debugPrint("❌ تعذر فتح رابط اللعبة: $gameUri");
-                }
-              },
+              try {
+                await launchUrl(
+                  gameUri,
+                  mode: LaunchMode.platformDefault,
+                  webOnlyWindowName: '_self',
+                );
+                debugPrint("🎮 تم فتح اللعبة بنجاح عبر: $gameUri");
+              } catch (e) {
+                debugPrint("❌ تعذر فتح رابط اللعبة: $gameUri | السبب: $e");
+              }
+            },
               child: const Text(
                 'العب الآن!',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
