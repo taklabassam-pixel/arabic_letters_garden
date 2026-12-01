@@ -253,9 +253,6 @@ class _TracingScreenState extends State<TracingScreen> {
   try {
     await _audioPlayer.play(AssetSource('audio/success.mp3'));
     
-    // 🔍 حقن تتبع للكونسول
-    debugPrint("🎵 [TracingScreen] تم تشغيل صوت النجاح success.mp3 بنجاح!");
-
     // إبلاغ الـ HomeScreen
     if (widget.onSuccessAudioPlayed != null) {
       debugPrint("📤 [TracingScreen] يتم الآن إرسال إشارة 'correct' إلى HomeScreen...");
