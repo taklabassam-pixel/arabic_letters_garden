@@ -414,7 +414,7 @@ function loadQuestion() {
       card.className = 'option-card';
       
       const img = document.createElement('img');
-      img.src = item.imagePath;
+      img.src = normalizeAssetPath(item.imagePath);;
       img.alt = item.word;
       
       img.onerror = () => {
@@ -478,7 +478,7 @@ function loadQuestion() {
       card.className = 'option-card';
       
       const img = document.createElement('img');
-      img.src = item.imagePath;
+      img.src = normalizeAssetPath(item.imagePath);;
       img.alt = item.word;
       
       img.onerror = () => {
